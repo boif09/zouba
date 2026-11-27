@@ -1,0 +1,256 @@
+// Arranque y pantallas de Zǒu ba.
+import { api, SessionExpiredError, OfflineError } from './api.js';
+import { el, mount, pinyinNode, showBanner } from './ui.js';
+import { loadContent, stageAudioPaths } from './content.js';
+import { play, stopAudio } from './audio.js';
+import { kvGet, kvSet, loadStates } from './store/idb.js';
+import { configureSync, flush, pull, onSyncChange, syncStatus } from './store/sync.js';
+import { runSession, summaryView } from './session.js';
+import { weekDays, usefulCount, currentMission, isIntroduced, stateKey } from '../../shared/planner.js';
+import { createMatcher } from '../../shared/match.js';
+import { numbersToMarks } from '../../shared/pinyin.js';
+
+const view = document.getElementById('view');
+const app = { user: null, settings: { minutes: 7, weekGoal: 4, defaultMode: 'voz' }, content: null, states: new Map(), missions: {}, ctx: null, busy: false };
+
+// ── Arranque ──────────────────────────────────────────────────────────────
+async function identify() {
+  try {
+    const s = await api('GET', '/session');
+    sessionStorage.removeItem('zouba.reauth');
+    const previous = localStorage.getItem('zouba.lastUser');
+    localStorage.setItem('zouba.lastUser', s.user);
+    if (previous && previous !== s.user) showBanner(`Has entrado como ${s.displayName}. El progreso de ${previous} sigue guardado en este móvil.`);
+    const settings = { ...s.settings, displayName: s.displayName };
+    await kvSet(s.user, 'settings', settings);
+    return { user: s.user, settings, online: true };
+  } catch (error) {
+    const last = localStorage.getItem('zouba.lastUser');
+    if (error instanceof SessionExpiredError) {
+      // Una sola recarga automática a una URL que el service worker no intercepta: Authelia muestra su login.
+      if (!sessionStorage.getItem('zouba.reauth')) {
+        sessionStorage.setItem('zouba.reauth', '1');
+        location.replace(`./?reauth=${Date.now()}`);
+        return new Promise(() => {});
+      }
+      if (last) return { user: last, settings: await kvGet(last, 'settings', app.settings), online: false, needsLogin: true };
+      throw error;
+    }
+    if (error instanceof OfflineError && last) return { user: last, settings: await kvGet(last, 'settings', app.settings), online: false };
+    throw error;
+  }
+}
+
+function loginBanner() {
+  showBanner('Vuelve a iniciar sesión para guardar tu progreso en el servidor.', {
+    label: 'Iniciar sesión',
+    run: () => { sessionStorage.removeItem('zouba.reauth'); location.assign(`./?reauth=${Date.now()}`); },
+  });
+}
+
+async function boot() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try {
+    const id = await identify();
+    app.user = id.user;
+    app.settings = { ...app.settings, ...id.settings };
+    if (id.needsLogin) loginBanner();
+    app.content = await loadContent();
+    const pinyinOf = (text) => app.matcher.toSyllables(text).map((s) => (s.plain === '?' ? '?' : numbersToMarks(`${s.plain}${s.tone ?? 5}`))).join(' ');
+    app.matcher = createMatcher({ concepts: app.content.concepts, lexicon: app.content.lexicon });
+    app.ctx = {
+      index: app.content.index,
+      lexicon: app.content.lexicon,
+      characters: app.content.characters,
+      matcher: app.matcher,
+      pinyinOf,
+      sceneFor: (unitId) => [...app.content.scenes.values()].find((sc) => sc.lines.some((l) => (l.focus || []).includes(unitId))),
+    };
+    app.states = await loadStates(app.user);
+    app.missions = await kvGet(app.user, 'missions', {});
+    configureSync({ owner: app.user, onState: refreshFromStore });
+    onSyncChange((s) => { if (s.blockedByLogin) loginBanner(); });
+    if (id.online) {
+      await flush(app.user);
+      await pull(app.user).catch(() => {});
+    }
+    addEventListener('hashchange', route);
+    route();
+  } catch (error) {
+    mount(view, el('div', { class: 'card' }, el('h2', {}, 'No se ha podido abrir la app'), el('p', { class: 'muted' }, error.message),
+      el('button', { class: 'btn primary', onclick: () => location.reload() }, 'Reintentar')));
+  }
+}
+
+async function refreshFromStore() {
+  app.states = await loadStates(app.user);
+  app.missions = await kvGet(app.user, 'missions', {});
+  if (!app.busy && (location.hash || '#/') === '#/') route();
+}
+
+// ── Router ────────────────────────────────────────────────────────────────
+const routes = { '#/': home, '#/sesion': session, '#/mapa': map, '#/guia': guide, '#/ajustes': settings };
+function route() {
+  stopAudio();
+  const hash = location.hash || '#/';
+  const tab = { '#/': 'home', '#/sesion': 'home', '#/mapa': 'map', '#/guia': 'guide', '#/ajustes': 'settings' }[hash];
+  document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
+  (routes[hash] || home)();
+  view.focus({ preventScroll: true });
+}
+
+// ── Hoy ───────────────────────────────────────────────────────────────────
+async function home() {
+  const recent = await kvGet(app.user, 'recentSessions', []);
+  const week = weekDays(recent);
+  const done = week.filter((d) => d.done).length;
+  const mission = currentMission(app.content.index, app.missions);
+  let mode = app.settings.defaultMode;
+  const modeButtons = [['voz', 'Puedo hablar'], ['silencio', 'No puedo hablar'], ['sin-audio', 'Sin audio']].map(([value, label]) =>
+    el('button', { 'aria-pressed': String(value === mode), onclick: (e) => {
+      mode = value;
+      modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+    } }, label));
+  const greeting = new Date().getHours() < 14 ? '早上好' : '你好';
+  mount(view,
+    el('h1', {}, el('span', { class: 'zh small' }, greeting), ' ', app.settings.displayName || ''),
+    el('div', { class: 'card' },
+      el('div', { class: 'row between' }, el('strong', {}, 'Esta semana'), el('span', { class: 'muted small' }, `${done} de ${app.settings.weekGoal} días`)),
+      el('div', { class: 'week' }, week.map((d) => el('div', { class: `day${d.done ? ' done' : ''}${d.today ? ' today' : ''}`, title: d.day }, 'LMXJVSD'[week.indexOf(d)])))),
+    el('div', { class: 'card' },
+      el('p', { class: 'muted small' }, mission ? `Misión: ${mission.title_es}` : '¡Has completado todo lo disponible!'),
+      mission ? el('p', {}, mission.cando_es) : null,
+      el('div', { class: 'segmented', role: 'group', 'aria-label': 'Cómo vas a practicar' }, modeButtons),
+      el('p'),
+      el('button', { class: 'btn primary block', onclick: () => { app.pendingMode = mode; location.hash = '#/sesion'; } }, `Empezar · ${app.settings.minutes} min`)),
+    el('div', { class: 'card row between' },
+      el('div', {}, el('div', { class: 'stat' }, String(usefulCount(app.states))), el('div', { class: 'muted small' }, 'frases que ya podrías usar en China')),
+      el('div', { class: 'muted small', style: 'text-align:right' }, syncStatus.pending ? `${syncStatus.pending} pendientes de guardar` : 'Todo guardado')));
+}
+
+// ── Sesión ────────────────────────────────────────────────────────────────
+async function session() {
+  if (app.busy) return;
+  app.busy = true;
+  try {
+    const { stats } = await runSession(view, app, { mode: app.pendingMode });
+    mount(view, summaryView(app, stats, () => { app.busy = false; session(); }, () => { location.hash = '#/'; }));
+  } catch (error) {
+    console.error(error);
+    mount(view, el('div', { class: 'card' }, el('p', {}, 'Algo ha fallado en la sesión. Lo que has hecho hasta ahora está guardado.'),
+      el('button', { class: 'btn', onclick: () => { location.hash = '#/'; } }, 'Volver')));
+  } finally {
+    app.busy = false;
+  }
+}
+
+// ── Viaje: mapa de misiones y pasaporte ───────────────────────────────────
+async function map() {
+  const stamps = await kvGet(app.user, 'stamps', {});
+  const current = currentMission(app.content.index, app.missions);
+  const titles = new Map(app.content.index.missions.map((m) => [`stamp.${m.id}`, m.title_es]));
+  mount(view,
+    el('h1', {}, 'El viaje'),
+    app.content.stages.map((stage) => el('div', { class: 'card' },
+      el('h2', {}, stage.title_es), el('p', { class: 'muted small' }, stage.summary_es),
+      stage.missions.map((m) => {
+        const passed = app.missions[m.id]?.status === 'passed';
+        const learned = m.units.filter((id) => isIntroduced(app.states, id)).length;
+        return el('div', { class: 'stop' },
+          el('div', { class: `pin${passed ? ' passed' : m.id === current?.id ? ' current' : ''}` }, passed ? '✓' : ''),
+          el('div', {}, el('strong', {}, m.title_es), el('div', { class: 'muted small' }, m.cando_es),
+            m.units.length ? el('div', { class: 'small' }, `${learned} de ${m.units.length} frases`) : null));
+      }))),
+    el('div', { class: 'card' }, el('h2', {}, 'Pasaporte'),
+      Object.keys(stamps).length
+        ? Object.keys(stamps).map((id) => el('span', { class: 'stamp' }, titles.get(id) || id))
+        : el('p', { class: 'muted' }, 'Aún no hay sellos. El primero llega al terminar una misión.')));
+}
+
+// ── Guía de viaje: lo aprendido, con audio y modo “enseñar a un local” ─────
+function guide() {
+  const units = [...app.content.index.units.values()].filter((u) => isIntroduced(app.states, u.id));
+  const search = el('input', { type: 'text', placeholder: 'Buscar (español, pinyin o chino)', 'aria-label': 'Buscar' });
+  const list = el('div');
+  const render = () => {
+    const q = search.value.trim().toLowerCase();
+    const filtered = units.filter((u) => !q || u.es.toLowerCase().includes(q) || u.zh.includes(q) || (u.py_plain || '').includes(q.replace(/\s/g, '')));
+    mount(list, filtered.length ? filtered.map((u) => el('div', { class: 'phrase' },
+      el('div', {}, el('div', { class: 'zh small' }, u.zh), pinyinNode(u.pyd || u.py), el('div', { class: 'es small' }, u.es)),
+      el('div', { class: 'row' },
+        el('button', { class: 'play slow', 'aria-label': 'Escuchar', onclick: () => play(u) }, '▶'),
+        el('button', { class: 'btn ghost', onclick: () => showLocal(u) }, 'Enseñar')))) : el('p', { class: 'muted' }, units.length ? 'Nada coincide.' : 'Aquí aparecerán las frases que vayas aprendiendo.'));
+  };
+  search.addEventListener('input', render);
+  mount(view, el('h1', {}, 'Guía de viaje'), el('p', { class: 'muted small' }, 'Tus frases, siempre a mano y sin conexión.'), search, list);
+  render();
+}
+
+function showLocal(unit) {
+  const overlay = el('div', { class: 'show-local', role: 'dialog', 'aria-label': 'Enseñar a un local' },
+    el('div', { class: 'stack' }, el('div', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py),
+      el('div', { class: 'row', style: 'justify-content:center' },
+        el('button', { class: 'play', onclick: () => play(unit) }, '▶'),
+        el('button', { class: 'btn', onclick: () => overlay.remove() }, 'Cerrar'))));
+  document.body.append(overlay);
+  play(unit);
+}
+
+// ── Ajustes ───────────────────────────────────────────────────────────────
+function settings() {
+  const select = (name, values, current) => el('select', { name }, values.map(([v, label]) => el('option', { value: String(v), selected: String(v) === String(current) }, label)));
+  const minutes = select('minutes', [[5, '5 minutos'], [7, '7 minutos'], [10, '10 minutos'], [15, '15 minutos']], app.settings.minutes);
+  const weekGoal = select('weekGoal', [1, 2, 3, 4, 5, 6, 7].map((n) => [n, `${n} días a la semana`]), app.settings.weekGoal);
+  const defaultMode = select('defaultMode', [['voz', 'Puedo hablar'], ['silencio', 'No puedo hablar'], ['sin-audio', 'Sin audio']], app.settings.defaultMode);
+  const theme = select('theme', [['auto', 'Tema automático'], ['light', 'Claro'], ['dark', 'Oscuro']], localStorage.getItem('zouba.theme') || 'auto');
+  const status = el('p', { class: 'muted small' });
+  const save = async () => {
+    const body = { minutes: Number(minutes.value), weekGoal: Number(weekGoal.value), defaultMode: defaultMode.value };
+    localStorage.setItem('zouba.theme', theme.value);
+    if (theme.value === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme.value;
+    app.settings = { ...app.settings, ...body };
+    await kvSet(app.user, 'settings', app.settings);
+    try {
+      await api('PUT', '/settings', body);
+      status.textContent = 'Guardado.';
+    } catch {
+      status.textContent = 'Guardado solo en este móvil (sin conexión). Vuelve a guardarlo cuando tengas conexión.';
+    }
+  };
+  const download = async () => {
+    status.textContent = 'Descargando audios…';
+    const cache = await caches.open('zouba-media');
+    let ok = 0;
+    let total = 0;
+    for (const stage of app.content.stages) {
+      for (const path of stageAudioPaths(stage)) {
+        total += 1;
+        try {
+          if (!(await cache.match(path))) {
+            const res = await fetch(path);
+            if (res.ok) await cache.put(path, res);
+            else continue;
+          }
+          ok += 1;
+        } catch { /* sin conexión o audio aún no generado */ }
+        if (total % 20 === 0) status.textContent = `Descargando audios… ${ok}/${total}`;
+      }
+    }
+    status.textContent = `Audios disponibles sin conexión: ${ok} de ${total}. Lo que falte usará la voz del móvil.`;
+  };
+  mount(view,
+    el('h1', {}, 'Ajustes'),
+    el('div', { class: 'card stack' }, minutes, weekGoal, defaultMode, theme,
+      el('button', { class: 'btn primary', onclick: save }, 'Guardar'), status),
+    el('div', { class: 'card stack' }, el('h2', {}, 'Sin conexión'),
+      el('p', { class: 'muted small' }, 'Descarga los audios de todas las etapas para usar la app en el avión o sin datos.'),
+      el('button', { class: 'btn', onclick: download }, 'Descargar audios')),
+    el('div', { class: 'card stack' }, el('h2', {}, 'Tus datos'),
+      el('p', { class: 'muted small' }, `Usuario: ${app.user}. Respuestas pendientes de guardar: ${syncStatus.pending}.`),
+      el('a', { class: 'btn', href: 'api/export', download: `zouba-${app.user}.json` }, 'Exportar mi progreso')));
+}
+
+boot();
+
+// Para depurar desde la consola del navegador.
+window.zouba = { app, stateKey };

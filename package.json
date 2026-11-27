@@ -1,0 +1,21 @@
+{
+  "name": "zouba",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zǒu ba (走吧): app personal para aprender chino para el viaje a Yunnan.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings --env-file-if-exists=.env server.js",
+    "dev": "node --no-warnings --env-file-if-exists=.env --watch server.js",
+    "test": "node --no-warnings --test",
+    "content:check": "node --no-warnings tools/content/check.js",
+    "content:build": "node --no-warnings tools/content/build.js",
+    "vendor": "node --no-warnings tools/vendor.js"
+  },
+  "devDependencies": {
+    "ts-fsrs": "6.0.1"
+  }
+}

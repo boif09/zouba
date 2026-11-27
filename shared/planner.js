@@ -1,0 +1,173 @@
+// Planificador de la sesión diaria (docs/design/03-cliente-pwa.md §4). Puro: sin DOM ni red.
+import { retrievability } from './srs.js';
+
+export const TEMPLATES = {
+  5: { review: 8, fresh: 2, closer: false },
+  7: { review: 10, fresh: 3, closer: true },
+  10: { review: 14, fresh: 4, closer: true },
+  15: { review: 20, fresh: 6, closer: true },
+};
+const CATCH_UP_THRESHOLD = 30;      // familias vencidas a partir de las cuales el nuevo baja a 1
+const WELCOME_BACK_DAYS = 3;
+const WELCOME_BACK_REVIEW = 8;
+const DAY = 86_400_000;
+const PRIORITY_TAGS = { urgente: 1.5, reparacion: 1.4, numeros: 1.2, dinero: 1.2, transporte: 1.1 };
+
+export const stateKey = (unitId, skill) => `${unitId}|${skill}`;
+
+// Índice del contenido compilado: unidades, misiones en orden y relaciones de familia.
+export function indexContent(stages) {
+  const units = new Map();
+  const missions = [];
+  const dialogues = new Map();
+  const related = new Map(); // unidad -> unidades de su familia (partes y "padres")
+  for (const stage of [...stages].sort((a, b) => a.stage - b.stage)) {
+    for (const u of stage.units) units.set(u.id, { ...u, stage: stage.stage });
+    for (const m of stage.missions) missions.push({ ...m, stage: stage.stage });
+    for (const d of stage.dialogues || []) dialogues.set(d.id, d);
+  }
+  const link = (a, b) => {
+    if (!related.has(a)) related.set(a, new Set());
+    related.get(a).add(b);
+  };
+  for (const u of units.values()) for (const p of u.parts || []) { link(u.id, p); link(p, u.id); }
+  return { units, missions, dialogues, related };
+}
+
+function importance(unit) {
+  return Math.max(1, ...(unit?.tags || []).map((t) => PRIORITY_TAGS[t] || 1));
+}
+
+// Misión actual: la primera (en orden) no superada. Las de solo ejercicios de sonido (sin unidades)
+// se consideran “en curso” hasta superarlas, pero no bloquean la presentación de unidades.
+export function currentMission(index, missionProgress = {}) {
+  return index.missions.find((m) => missionProgress[m.id]?.status !== 'passed' && m.units.length) || null;
+}
+
+export const unitState = (states, unitId) => states.get(stateKey(unitId, 'L')) || states.get(stateKey(unitId, 'S')) || states.get(stateKey(unitId, 'R'));
+
+export function isIntroduced(states, unitId) {
+  return Boolean(unitState(states, unitId));
+}
+
+// Unidades nuevas en orden de misión: primero la misión actual, luego las siguientes.
+function nextNewUnits(index, states, missionProgress, count) {
+  const out = [];
+  const start = index.missions.indexOf(currentMission(index, missionProgress));
+  if (start < 0) return out;
+  for (const m of index.missions.slice(start)) {
+    if (m !== index.missions[start] && index.missions[start].boss) break; // primero, superar el jefe
+    for (const id of m.units) {
+      if (out.length >= count) return out;
+      if (!isIntroduced(states, id) && index.units.has(id)) out.push(id);
+    }
+  }
+  return out;
+}
+
+// ¿Está lista la misión para su diálogo final? Todas sus unidades presentadas y asentadas.
+export function bossReady(index, states, mission, now = new Date()) {
+  if (!mission?.boss) return false;
+  const minDays = mission.gate?.units_min_stability_days ?? 2;
+  return mission.units.every((id) => {
+    const s = unitState(states, id);
+    return s && s.card.stability >= minDays && Date.parse(s.due) > now.getTime() - DAY * 30;
+  });
+}
+
+/**
+ * @param {object} p
+ * @param {ReturnType<typeof indexContent>} p.index
+ * @param {Map<string, {card, due, pending_voice}>} p.states  clave `${unidad}|${habilidad}`
+ * @param {Record<string, {status}>} p.missionProgress
+ * @param {number} p.minutes 5|7|10|15
+ * @param {'voz'|'silencio'|'sin-audio'} p.mode
+ * @param {string|null} p.lastSessionAt ISO de la última sesión anterior a hoy
+ * @param {number} p.sessionsToday sesiones ya hechas hoy (hora local)
+ * @param {Date} p.now
+ */
+export function planSession({ index, states, missionProgress = {}, minutes = 7, mode = 'voz', lastSessionAt = null, sessionsToday = 0, now = new Date() }) {
+  const template = TEMPLATES[minutes] || TEMPLATES[7];
+  const away = lastSessionAt ? (now.getTime() - Date.parse(lastSessionAt)) / DAY : 0;
+  const welcomeBack = sessionsToday === 0 && away >= WELCOME_BACK_DAYS;
+
+  // Vencidas (solo L/S llevan estado), agrupadas por unidad.
+  const due = [];
+  for (const [key, s] of states) {
+    if (Date.parse(s.due) > now.getTime()) continue;
+    const [unitId, skill] = key.split('|');
+    if (!index.units.has(unitId)) continue; // contenido retirado
+    const r = retrievability(s.card, now);
+    let score = (1 - r) * importance(index.units.get(unitId));
+    if (skill === 'S' && s.pending_voice && mode === 'voz') score += 1; // recuperar lo dicho en silencio
+    due.push({ unitId, skill, score });
+  }
+  const dueFamilies = new Set(due.map((d) => d.unitId)).size;
+  due.sort((a, b) => b.score - a.score || (a.unitId < b.unitId ? -1 : 1));
+
+  const reviewCap = welcomeBack ? WELCOME_BACK_REVIEW : template.review;
+  const picked = [];
+  const usedUnits = new Set();
+  const blocked = new Set();
+  const take = (d) => {
+    picked.push({ type: 'review', unitId: d.unitId, skill: d.skill });
+    usedUnits.add(d.unitId);
+    for (const r of index.related.get(d.unitId) || []) blocked.add(r);
+  };
+  // Primero garantiza al menos una de escuchar y una de decir.
+  for (const skill of ['L', 'S']) {
+    const d = due.find((x) => x.skill === skill && !blocked.has(x.unitId));
+    if (d && picked.length < reviewCap) take(d);
+  }
+  for (const d of due) {
+    if (picked.length >= reviewCap) break;
+    if (usedUnits.has(d.unitId) || blocked.has(d.unitId)) continue; // una tarjeta por familia y sesión
+    take(d);
+  }
+
+  let freshCount = welcomeBack ? 0 : template.fresh;
+  if (!welcomeBack && dueFamilies > CATCH_UP_THRESHOLD) freshCount = 1;
+  const fresh = nextNewUnits(index, states, missionProgress, freshCount).filter((id) => !blocked.has(id) && !usedUnits.has(id));
+
+  const mission = currentMission(index, missionProgress);
+  const steps = [];
+  if (!welcomeBack) steps.push({ type: 'warmup' });
+  // Repaso intercalado: escuchar y decir mezclados (ya vienen ordenados por urgencia).
+  steps.push(...picked);
+  for (const unitId of fresh) steps.push({ type: 'new', unitId });
+  if (!welcomeBack && mission?.boss && bossReady(index, states, mission, now)) {
+    steps.push({ type: 'boss', missionId: mission.id, dialogueId: mission.boss });
+  }
+
+  return {
+    kind: welcomeBack ? 'welcome-back' : 'daily',
+    mode,
+    minutes,
+    missionId: mission?.id ?? null,
+    dueFamilies,
+    catchUp: !welcomeBack && dueFamilies > CATCH_UP_THRESHOLD,
+    steps,
+  };
+}
+
+// Días (fecha local YYYY-MM-DD) con práctica en la semana actual (lunes a domingo).
+export function weekDays(sessions, now = new Date()) {
+  const local = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const monday = new Date(now);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return local(d);
+  });
+  const practiced = new Set(sessions.map((s) => local(new Date(s.started_at ?? s.startedAt))));
+  return days.map((day) => ({ day, done: practiced.has(day), today: day === local(now) }));
+}
+
+// “Frases que ya podrías usar en China”: unidades con L o S asentadas ≥ 7 días. Nunca se muestra bajando.
+export function usefulCount(states, minStabilityDays = 7) {
+  const units = new Set();
+  for (const [key, s] of states) if (s.card.stability >= minStabilityDays) units.add(key.split('|')[0]);
+  return units.size;
+}

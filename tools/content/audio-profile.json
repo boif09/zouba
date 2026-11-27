@@ -1,0 +1,7 @@
+{
+  "model": "Fun-CosyVoice3-0.5B-2512",
+  "normalizer": "ttsfrd-0.4.2",
+  "prompt": "zero_shot_prompt.wav",
+  "format": "ogg-opus-32k-mono",
+  "version": 1
+}

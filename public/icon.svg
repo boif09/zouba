@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#C8452C"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#F6F1E7" stroke-width="14" stroke-dasharray="4 22" stroke-linecap="round"/>
+  <text x="256" y="318" text-anchor="middle" font-family="'Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="190" font-weight="700" fill="#F6F1E7">走</text>
+</svg>

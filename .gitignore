@@ -2,3 +2,10 @@
 spike/tts/out/
 node_modules/
 .env
+# Generados: contenido compilado, trabajos de audio, audios y bases de datos locales
+public/content/
+tools/content/out/
+media/
+data/
+*.db
+*.db-*

@@ -28,6 +28,16 @@ No aplicado (decisión): Codex pedía que el destino del DiDi exigiera “去 + 
 
 **Para el conocido nativo**: ¿los conductores de DiDi en Kunming dicen 尾号多少 o 手机尾号多少? ¿Siguen pidiendo fianza los hoteles en 2026–27? ¿En recepción preguntan 住几天 o 住几晚?
 
+## 1c. Revisión del código del MVP (Codex, 27/11/2026)
+
+Seis hallazgos, todos corregidos y con test:
+1. Un evento inválido en un lote podía hacer descartar eventos válidos → el cliente aísla el inválido enviando uno a uno.
+2. Las unidades que solo se leen (carteles como 男/女) nunca contaban como presentadas → **cambio de criterio: `R` también lleva tarjeta FSRS, pero solo para esas unidades**; sin audio, leer cuenta como `L`.
+3. Con sesiones de 5 minutos nunca salía el diálogo final → el jefe aparece en cualquier plantilla.
+4. El planificador adelantaba frases de la misión siguiente → si la actual tiene jefe, no se pasa a la siguiente hasta superarlo.
+5. Los ajustes guardados sin conexión prometían sincronizarse y no lo hacían → mensaje honesto (sin cola para ajustes en el MVP).
+6. Un id de evento de misión de otra persona se aceptaba en silencio → `409`, como en respuestas y sesiones.
+
 ## 2. Alcance del MVP (objetivo: usarla a partir de ~20 de diciembre)
 
 **Entra**
