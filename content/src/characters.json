@@ -1,0 +1,11 @@
+[
+  { "id": "wang", "name_zh": "王师傅", "name_py": "Wáng shīfu", "role_es": "Conductor de DiDi en Kunming", "bio_es": "Habla rapidísimo y opina de todo: el tráfico, el fútbol español y lo que deberías comer. Siempre dice 马上到 cuando faltan veinte minutos.", "voice": "cv3_hombre", "speed": 1.15, "city": "kunming" },
+  { "id": "zhou", "name_zh": "小周", "name_py": "Xiǎo Zhōu", "role_es": "Recepcionista del hotel en Kunming", "bio_es": "Eficiente y amable. Cuando ve que no entiendes, baja la velocidad sin que se lo pidas. Sueña con ver la Sagrada Família.", "voice": "cv3_mujer", "speed": 1.0, "city": "kunming" },
+  { "id": "li", "name_zh": "李阿姨", "name_py": "Lǐ āyí", "role_es": "Dueña de un local de 米线 en Kunming", "bio_es": "Os conoce en el avión volviendo a casa y decide adoptaros. Cree que estáis demasiado delgados y siempre pregunta si habéis comido.", "voice": "cv3_mujer", "speed": 1.05, "city": "kunming" },
+  { "id": "staff", "name_zh": "服务员", "name_py": "fúwùyuán", "role_es": "Personal de fondo (azafata, dependienta, camarera)", "bio_es": "Rápida, práctica y con cero paciencia para las colas.", "voice": "cv3_mujer", "speed": 1.1, "city": null },
+  { "id": "me", "name_zh": "我", "name_py": "wǒ", "role_es": "Tú (en las escenas de ejemplo)", "bio_es": "Las líneas de ejemplo de lo que dirías tú.", "voice": "cv3_mujer", "speed": 0.95, "city": null },
+  { "id": "yang", "name_zh": "小杨", "name_py": "Xiǎo Yáng", "role_es": "Chico Bai que lleva un 客栈 en Dali", "bio_es": "Relajado, quiere ser influencer y os pide fotos y reseñas a todas horas.", "voice": "cv3_hombre", "speed": 1.0, "city": "dali" },
+  { "id": "he", "name_zh": "和老师", "name_py": "Hé lǎoshī", "role_es": "Guía naxi jubilado en Lijiang", "bio_es": "Paciente y cuentacuentos. Corrige con cariño y siempre tiene una historia del casco antiguo.", "voice": "cv3_hombre", "speed": 0.9, "city": "lijiang" },
+  { "id": "zhaxi", "name_zh": "扎西", "name_py": "Zhāxī", "role_es": "Guía tibetano en Shangri-La", "bio_es": "Tranquilo y protector. Le preocupa la altura más que a vosotros: 慢慢走，多喝水。", "voice": "cv3_hombre", "speed": 0.95, "city": "shangrila" },
+  { "id": "boss", "name_zh": "猫老板", "name_py": "Māo lǎobǎn", "role_es": "El gato del guesthouse", "bio_es": "No habla. Aparece en cargas, errores y descansos, y opina con la mirada.", "voice": null, "speed": null, "city": null }
+]

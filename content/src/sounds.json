@@ -1,0 +1,52 @@
+{
+  "tones": [
+    { "tone": 1, "py": "mā", "shape_es": "alto y plano, como una nota sostenida", "contour": [[0, 5], [1, 5]] },
+    { "tone": 2, "py": "má", "shape_es": "sube, como cuando preguntas “¿eh?”", "contour": [[0, 3], [1, 5]] },
+    { "tone": 3, "py": "mǎ", "shape_es": "bajo y grave; al final de frase vuelve a subir un poco", "contour": [[0, 2], [0.5, 1], [1, 3]] },
+    { "tone": 4, "py": "mà", "shape_es": "cae de golpe, como una orden: “¡ya!”", "contour": [[0, 5], [1, 1]] },
+    { "tone": 0, "py": "ma", "shape_es": "neutro: corto y flojo, sin tono propio", "contour": null }
+  ],
+  "tone_pairs": [
+    { "pair": "1-1", "zh": "飞机", "py": "fēi jī", "es": "avión" },
+    { "pair": "1-2", "zh": "中国", "py": "zhōng guó", "es": "China" },
+    { "pair": "1-3", "zh": "喝水", "py": "hē shuǐ", "es": "beber agua" },
+    { "pair": "1-4", "zh": "车站", "py": "chē zhàn", "es": "estación" },
+    { "pair": "1-0", "zh": "东西", "py": "dōng xi", "es": "cosa(s)" },
+    { "pair": "2-1", "zh": "明天", "py": "míng tiān", "es": "mañana" },
+    { "pair": "2-2", "zh": "银行", "py": "yín háng", "es": "banco" },
+    { "pair": "2-3", "zh": "没有", "py": "méi yǒu", "es": "no hay / no tengo" },
+    { "pair": "2-4", "zh": "牛肉", "py": "niú ròu", "es": "ternera" },
+    { "pair": "2-0", "zh": "朋友", "py": "péng you", "es": "amigo" },
+    { "pair": "3-1", "zh": "北京", "py": "běi jīng", "es": "Pekín" },
+    { "pair": "3-2", "zh": "旅行", "py": "lǚ xíng", "es": "viajar" },
+    { "pair": "3-3", "zh": "水果", "py": "shuǐ guǒ", "es": "fruta", "note": "dos terceros tonos seguidos: el primero se dice como segundo (shuí guǒ)" },
+    { "pair": "3-4", "zh": "米线", "py": "mǐ xiàn", "es": "fideos de arroz de Yunnan" },
+    { "pair": "3-0", "zh": "我们", "py": "wǒ men", "es": "nosotros" },
+    { "pair": "4-1", "zh": "面包", "py": "miàn bāo", "es": "pan" },
+    { "pair": "4-2", "zh": "地图", "py": "dì tú", "es": "mapa" },
+    { "pair": "4-3", "zh": "号码", "py": "hào mǎ", "es": "número (de teléfono, de habitación)" },
+    { "pair": "4-4", "zh": "再见", "py": "zài jiàn", "es": "adiós" },
+    { "pair": "4-0", "zh": "谢谢", "py": "xiè xie", "es": "gracias" }
+  ],
+  "minimal_pairs": [
+    { "id": "mp.mai", "a": { "zh": "买", "py": "mǎi", "es": "comprar" }, "b": { "zh": "卖", "py": "mài", "es": "vender" }, "kind": "tone", "joke_es": "Un tono de diferencia entre ser cliente o ser el vendedor." },
+    { "id": "mp.shuijiao", "a": { "zh": "水饺", "py": "shuǐ jiǎo", "es": "empanadillas hervidas" }, "b": { "zh": "睡觉", "py": "shuì jiào", "es": "dormir" }, "kind": "tone", "joke_es": "Pide 水饺, no que te dejen dormir en el restaurante." },
+    { "id": "mp.tang", "a": { "zh": "汤", "py": "tāng", "es": "sopa" }, "b": { "zh": "糖", "py": "táng", "es": "azúcar" }, "kind": "tone" },
+    { "id": "mp.ma", "a": { "zh": "妈", "py": "mā", "es": "mamá" }, "b": { "zh": "马", "py": "mǎ", "es": "caballo" }, "kind": "tone", "joke_es": "El clásico de todos los cursos. Aquí, solo una vez." },
+    { "id": "mp.wen", "a": { "zh": "请问", "py": "qǐng wèn", "es": "disculpe, una pregunta" }, "b": { "zh": "亲吻", "py": "qīn wěn", "es": "besar" }, "kind": "tone+final", "joke_es": "Para preguntar por la estación, mejor no pedir un beso." },
+    { "id": "mp.sishi", "a": { "zh": "四", "py": "sì", "es": "cuatro" }, "b": { "zh": "十", "py": "shí", "es": "diez" }, "kind": "initial+tone", "joke_es": "Entre 四十 y 十四 hay 26 yuanes de diferencia." },
+    { "id": "mp.duzi", "a": { "zh": "肚子", "py": "dù zi", "es": "barriga" }, "b": { "zh": "兔子", "py": "tù zi", "es": "conejo" }, "kind": "aspiration", "joke_es": "La t lleva un soplo de aire; si no, te duele el conejo." },
+    { "id": "mp.ba", "a": { "zh": "爸", "py": "bà", "es": "papá" }, "b": { "zh": "怕", "py": "pà", "es": "tener miedo" }, "kind": "aspiration" },
+    { "id": "mp.ji", "a": { "zh": "鸡", "py": "jī", "es": "pollo" }, "b": { "zh": "七", "py": "qī", "es": "siete" }, "kind": "aspiration" },
+    { "id": "mp.gu", "a": { "zh": "古", "py": "gǔ", "es": "antiguo" }, "b": { "zh": "苦", "py": "kǔ", "es": "amargo" }, "kind": "aspiration" },
+    { "id": "mp.ping", "a": { "zh": "瓶", "py": "píng", "es": "botella" }, "b": { "zh": "冰", "py": "bīng", "es": "hielo" }, "kind": "aspiration+tone", "joke_es": "瓶 píng es “botella”; 冰 bīng es “hielo”. Suelta mucho aire en la p: una botella no es hielo. (Fue tu primer error real en la prueba de voz.)" }
+  ],
+  "initials": [
+    { "group": "aspiradas", "es": "b/p, d/t, g/k: en chino la segunda lleva un soplo de aire fuerte; ninguna vibra como la b/d/g española", "pairs": [["bā", "pā"], ["dà", "tà"], ["gē", "kē"]] },
+    { "group": "palatales", "es": "j, q, x: con la lengua detrás de los dientes de abajo, sonrisa; q es la j con soplo; x es una “s” suave", "pairs": [["jī", "qī"], ["qī", "xī"]] },
+    { "group": "retroflejas", "es": "zh, ch, sh, r: punta de la lengua hacia atrás, al paladar", "pairs": [["zhī", "zī"], ["chī", "cī"], ["shī", "sī"], ["rè", "lè"]] },
+    { "group": "dentales", "es": "z, c, s: z ≈ “ds”, c ≈ “ts” con soplo", "pairs": [["zài", "cài"]] },
+    { "group": "ü", "es": "ü: di “i” con los labios redondos como para silbar", "pairs": [["lǜ", "lù"], ["nǚ", "nǔ"]] },
+    { "group": "nasales", "es": "-n vs -ng: -ng se queda al fondo de la garganta, como en “tengo”", "pairs": [["fàn", "fàng"], ["xìn", "xìng"]] }
+  ]
+}

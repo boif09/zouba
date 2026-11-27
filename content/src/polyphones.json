@@ -1,0 +1,11 @@
+{
+  "_doc": "Caracteres polifónicos → su lectura más frecuente. En compilación, si el pinyin de la unidad para ese carácter es DISTINTO de esta lectura por defecto, se fuerza en el texto para TTS con la sintaxis de CosyVoice3 ([inicial][final]). No se incluyen 一 ni 不: sus cambios de tono son de sandhi y forzarlos estropearía la pronunciación.",
+  "defaults": {
+    "行": "xíng", "长": "cháng", "还": "hái", "都": "dōu", "得": "de", "觉": "jué",
+    "重": "zhòng", "乐": "lè", "便": "biàn", "只": "zhǐ", "地": "dì", "了": "le",
+    "着": "zhe", "好": "hǎo", "数": "shù", "为": "wèi", "发": "fā", "种": "zhǒng",
+    "少": "shǎo", "要": "yào", "教": "jiāo", "空": "kōng", "调": "diào", "差": "chà",
+    "看": "kàn", "号": "hào", "几": "jǐ", "那": "nà", "藏": "cáng", "大": "dà",
+    "相": "xiāng", "铺": "pù", "处": "chù", "应": "yīng", "转": "zhuǎn", "量": "liàng"
+  }
+}

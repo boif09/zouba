@@ -1,0 +1,296 @@
+{
+  "stage": 1,
+  "title_es": "Llegada a Kunming",
+  "place": "kunming",
+  "summary_es": "Aterrizas en Kunming: carteles del aeropuerto, comprar agua y pagar con el móvil, el DiDi de 王师傅 y el check-in con 小周.",
+  "missions": [
+    {
+      "id": "m1.aeropuerto",
+      "title_es": "El aeropuerto de Changshui",
+      "cando_es": "Leer los carteles básicos, encontrar el baño y comprar agua pagando con el móvil",
+      "scene": "scene.m1.aeropuerto",
+      "units": ["h.chukou", "h.rukou", "h.cesuo", "w.xishoujian", "h.nan", "h.nu", "h.daoda", "h.chufa", "w.xingli", "h.xingli-tiqu", "c.cesuo-zai-nar", "w.shui", "w.ping", "w.kele", "c.liang-ping-shui", "c.bu-yao-bing-de", "c.yigong-duoshao", "c.tai-gui-le", "c.ke-yi-saoma", "w.weixin", "w.zhifubao", "c.ke-yi-shuaka", "c.xianjin-ke-yi-ma", "w.shouji", "c.wifi-mima"],
+      "exercises": ["sign-hunt", "audio-action", "numbers-street", "slot", "build", "say-it", "scene-reply", "what-changed"],
+      "boss": "dlg.m1.tienda",
+      "gate": { "boss_min_score": 0.7, "units_min_stability_days": 3 }
+    },
+    {
+      "id": "m1.didi",
+      "title_es": "El DiDi de 王师傅",
+      "cando_es": "Encontrar tu DiDi, decir adónde vas y pedir que pare donde quieres",
+      "scene": "scene.m1.didi",
+      "units": ["h.chuzuche", "h.ditie", "h.wangyueche", "c.shifu", "s.weihao-duoshao", "w.chepai-hao", "s.ni-zai-nar", "c.wo-zai-menkou", "w.jiudian", "w.jichang", "w.huochezhan", "c.wo-yao-qu-x", "c.zai-zher-ting", "s.dao-le", "c.yao-duojiu", "s.mashang-dao", "w.zuobian", "w.youbian", "c.yizhi-zou", "c.kai-man-yidianr", "c.kai-houbeixiang"],
+      "exercises": ["audio-action", "numbers-street", "slot", "build", "say-it", "scene-reply", "what-changed"],
+      "boss": "dlg.m1.didi",
+      "gate": { "boss_min_score": 0.7, "units_min_stability_days": 3 }
+    },
+    {
+      "id": "m1.hotel",
+      "title_es": "Check-in con 小周",
+      "cando_es": "Hacer el check-in, entender el número de habitación y pedir el wifi y la hora del desayuno",
+      "scene": "scene.m1.hotel",
+      "units": ["c.wo-you-yuding", "s.nin-gui-xing", "w.huzhao", "c.zhe-shi-huzhao", "c.liang-ge-ren", "c.zhu-san-wan", "w.fangjian", "w.fangka", "w.yajin", "c.zaocan-ji-dian", "w.tuifang", "c.ji-dian-tuifang", "h.dianti", "c.ji-lou", "c.kongtiao-huai-le", "c.meiyou-reshui", "c.jicun-xingli"],
+      "exercises": ["audio-action", "numbers-street", "slot", "build", "say-it", "sign-hunt", "scene-reply"],
+      "boss": "dlg.m1.hotel",
+      "gate": { "boss_min_score": 0.7, "units_min_stability_days": 3 }
+    }
+  ],
+  "units": [
+    { "id": "h.chukou", "type": "word", "zh": "出口", "py": "chū kǒu", "pyd": "chūkǒu", "es": "Salida", "note": "出 = salir, 口 = boca. Lo verás en todas partes.", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "confusables": ["h.rukou"] },
+    { "id": "h.rukou", "type": "word", "zh": "入口", "py": "rù kǒu", "pyd": "rùkǒu", "es": "Entrada", "note": "入 parece una persona que entra; 人 (persona) tiene la pierna larga al otro lado.", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "confusables": ["h.chukou"] },
+    { "id": "h.cesuo", "type": "word", "zh": "厕所", "py": "cè suǒ", "pyd": "cèsuǒ", "es": "Baño / WC", "note": "Directo y entendido por todos. En carteles es más habitual 洗手间 o 卫生间.", "mission": "m1.aeropuerto", "tags": ["cartel", "urgente"], "sign": true },
+    { "id": "w.xishoujian", "type": "word", "zh": "洗手间", "py": "xǐ shǒu jiān", "pyd": "xǐshǒujiān", "es": "Aseos", "lit": "habitación para lavarse las manos", "note": "Más educado que 厕所; es lo que pone en aeropuertos y hoteles.", "mission": "m1.aeropuerto", "tags": ["cartel", "urgente"], "sign": true },
+    { "id": "h.nan", "type": "char", "zh": "男", "py": "nán", "pyd": "nán", "es": "Hombres", "note": "Arriba un campo (田), abajo fuerza (力).", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "skills": ["R"], "confusables": ["h.nu"] },
+    { "id": "h.nu", "type": "char", "zh": "女", "py": "nǚ", "pyd": "nǚ", "es": "Mujeres", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "skills": ["R"], "confusables": ["h.nan"] },
+    { "id": "h.daoda", "type": "word", "zh": "到达", "py": "dào dá", "pyd": "dàodá", "es": "Llegadas", "mission": "m1.aeropuerto", "tags": ["cartel", "transporte"], "sign": true, "skills": ["R"], "confusables": ["h.chufa"] },
+    { "id": "h.chufa", "type": "word", "zh": "出发", "py": "chū fā", "pyd": "chūfā", "es": "Salidas", "mission": "m1.aeropuerto", "tags": ["cartel", "transporte"], "sign": true, "skills": ["R"], "confusables": ["h.daoda"] },
+    { "id": "w.xingli", "type": "word", "zh": "行李", "py": "xíng li", "pyd": "xíngli", "es": "equipaje", "mission": "m1.aeropuerto", "tags": ["transporte"] },
+    { "id": "h.xingli-tiqu", "type": "word", "zh": "行李提取", "py": "xíng li tí qǔ", "pyd": "xíngli tíqǔ", "es": "Recogida de equipajes", "mission": "m1.aeropuerto", "tags": ["cartel", "transporte"], "sign": true, "skills": ["R"], "parts": ["w.xingli"] },
+    { "id": "c.cesuo-zai-nar", "type": "pattern", "zh": "厕所在哪儿？", "py": "cè suǒ zài nǎ r", "pyd": "Cèsuǒ zài nǎr?", "es": "¿Dónde está el baño?", "note": "X 在哪儿？ sirve para todo: 地铁在哪儿？ 出口在哪儿？", "mission": "m1.aeropuerto", "tags": ["urgente", "direcciones"], "parts": ["h.cesuo"], "slots": { "厕所": ["h.cesuo", "w.xishoujian", "h.chukou", "h.ditie", "h.chuzuche"] }, "accept": { "zh": ["厕所在哪里？", "洗手间在哪儿？", "洗手间在哪里？"] } },
+    { "id": "w.shui", "type": "word", "zh": "水", "py": "shuǐ", "pyd": "shuǐ", "es": "agua", "mission": "m1.aeropuerto", "tags": ["comida"] },
+    { "id": "w.ping", "type": "word", "zh": "瓶", "py": "píng", "pyd": "píng", "es": "botella (para contar)", "note": "Clasificador: 一瓶水, 两瓶啤酒. Ojo: con p aspirada; sin aire suena 冰 (hielo).", "mission": "m1.aeropuerto", "tags": ["comida", "clasificador"], "confusables": ["mp.ping"] },
+    { "id": "w.kele", "type": "word", "zh": "可乐", "py": "kě lè", "pyd": "kělè", "es": "Coca-Cola / refresco de cola", "mission": "m1.aeropuerto", "tags": ["comida"] },
+    { "id": "c.liang-ping-shui", "type": "pattern", "zh": "两瓶水。", "py": "liǎng píng shuǐ", "pyd": "Liǎng píng shuǐ.", "es": "Dos botellas de agua", "note": "Número + clasificador + cosa. Nunca 二瓶.", "mission": "m1.aeropuerto", "tags": ["comida", "numeros"], "parts": ["w.liang", "w.ping", "w.shui"], "slots": { "两": ["w.yi", "w.liang", "w.san"], "水": ["w.shui", "w.kele"] } },
+    { "id": "c.bu-yao-bing-de", "type": "chunk", "zh": "不要冰的。", "py": "bù yào bīng de", "pyd": "Bú yào bīng de.", "es": "No la quiero fría", "note": "En China el agua del tiempo es lo normal; si la quieres fría, 要冰的.", "mission": "m1.aeropuerto", "tags": ["comida"], "parts": ["c.bu-yao"] },
+    { "id": "c.yigong-duoshao", "type": "sentence", "zh": "一共多少钱？", "py": "yī gòng duō shao qián", "pyd": "Yígòng duōshao qián?", "es": "¿Cuánto es en total?", "mission": "m1.aeropuerto", "tags": ["dinero"], "parts": ["c.duoshao-qian"] },
+    { "id": "c.tai-gui-le", "type": "chunk", "zh": "太贵了！", "py": "tài guì le", "pyd": "Tài guì le!", "es": "¡Qué caro!", "note": "Útil en mercados. En el aeropuerto no sirve de nada, pero te desahogas.", "mission": "m1.aeropuerto", "tags": ["dinero", "compras"] },
+    { "id": "c.ke-yi-saoma", "type": "sentence", "zh": "可以扫码吗？", "py": "kě yǐ sǎo mǎ ma", "pyd": "Kěyǐ sǎo mǎ ma?", "es": "¿Puedo pagar con el móvil (QR)?", "lit": "¿se puede escanear el código?", "note": "扫码 es pagar por QR. Antes del viaje, vincula una tarjeta internacional a Alipay o WeChat: puedes escanear el QR del comercio o enseñar el tuyo.", "mission": "m1.aeropuerto", "tags": ["dinero"] },
+    { "id": "w.weixin", "type": "word", "zh": "微信", "py": "wēi xìn", "pyd": "Wēixìn", "es": "WeChat", "mission": "m1.aeropuerto", "tags": ["dinero", "tecnologia"] },
+    { "id": "w.zhifubao", "type": "word", "zh": "支付宝", "py": "zhī fù bǎo", "pyd": "Zhīfùbǎo", "es": "Alipay", "mission": "m1.aeropuerto", "tags": ["dinero", "tecnologia"] },
+    { "id": "c.ke-yi-shuaka", "type": "sentence", "zh": "可以刷卡吗？", "py": "kě yǐ shuā kǎ ma", "pyd": "Kěyǐ shuā kǎ ma?", "es": "¿Puedo pagar con tarjeta?", "note": "La aceptación directa de Visa/Mastercard varía: pregunta antes. Para compras pequeñas es más fiable Alipay o WeChat con una tarjeta vinculada.", "mission": "m1.aeropuerto", "tags": ["dinero"] },
+    { "id": "c.xianjin-ke-yi-ma", "type": "sentence", "zh": "现金可以吗？", "py": "xiàn jīn kě yǐ ma", "pyd": "Xiànjīn kěyǐ ma?", "es": "¿Se puede pagar en efectivo?", "note": "Por ley deben aceptarlo, pero a veces no tienen cambio.", "mission": "m1.aeropuerto", "tags": ["dinero"] },
+    { "id": "w.shouji", "type": "word", "zh": "手机", "py": "shǒu jī", "pyd": "shǒujī", "es": "móvil", "mission": "m1.aeropuerto", "tags": ["tecnologia"] },
+    { "id": "c.wifi-mima", "type": "sentence", "zh": "无线网密码是多少？", "py": "wú xiàn wǎng mì mǎ shì duō shao", "pyd": "Wúxiànwǎng mìmǎ shì duōshao?", "es": "¿Cuál es la contraseña del wifi?", "note": "En la calle casi todos dicen “WiFi 密码是多少？” (WiFi en inglés). Con 密码是多少？ basta.", "mission": "m1.aeropuerto", "tags": ["tecnologia"], "accept": { "zh": ["密码是多少？", "WiFi密码是多少？"] } },
+
+    { "id": "h.chuzuche", "type": "word", "zh": "出租车", "py": "chū zū chē", "pyd": "chūzūchē", "es": "Taxi", "mission": "m1.didi", "tags": ["cartel", "transporte"], "sign": true },
+    { "id": "h.ditie", "type": "word", "zh": "地铁", "py": "dì tiě", "pyd": "dìtiě", "es": "Metro", "note": "La línea 6 va del aeropuerto al centro de Kunming.", "mission": "m1.didi", "tags": ["cartel", "transporte"], "sign": true },
+    { "id": "h.wangyueche", "type": "word", "zh": "网约车", "py": "wǎng yuē chē", "pyd": "wǎngyuēchē", "es": "Coches de app (DiDi)", "lit": "coche reservado por internet", "note": "En el aeropuerto sigue el cartel 网约车上车点 (punto de recogida).", "mission": "m1.didi", "tags": ["cartel", "transporte"], "sign": true, "skills": ["R", "L"] },
+    { "id": "c.shifu", "type": "word", "zh": "师傅", "py": "shī fu", "pyd": "shīfu", "es": "Maestro (para llamar a conductores y operarios)", "note": "Así se llama al taxista, al cocinero o al técnico. Respetuoso y cercano.", "mission": "m1.didi", "tags": ["transporte", "cortesia"] },
+    { "id": "s.weihao-duoshao", "type": "sentence", "zh": "尾号多少？", "py": "wěi hào duō shao", "pyd": "Wěihào duōshao?", "es": "¿Cuáles son los últimos números (de tu móvil)?", "note": "Lo primero que te dice un conductor de DiDi para comprobar que eres tú. Respondes con las 4 últimas cifras.", "mission": "m1.didi", "tags": ["transporte", "numeros"], "skills": ["L"] },
+    { "id": "w.chepai-hao", "type": "word", "zh": "车牌号", "py": "chē pái hào", "pyd": "chēpáihào", "es": "matrícula", "note": "Comprueba la matrícula antes de subir: la app te la muestra.", "mission": "m1.didi", "tags": ["transporte"] },
+    { "id": "s.ni-zai-nar", "type": "sentence", "zh": "你在哪儿？", "py": "nǐ zài nǎ r", "pyd": "Nǐ zài nǎr?", "es": "¿Dónde estás?", "note": "Te llamará el conductor y te dirá esto. Respuesta típica: 我在门口。", "mission": "m1.didi", "tags": ["transporte"] },
+    { "id": "c.wo-zai-menkou", "type": "pattern", "zh": "我在门口。", "py": "wǒ zài mén kǒu", "pyd": "Wǒ zài ménkǒu.", "es": "Estoy en la puerta", "mission": "m1.didi", "tags": ["transporte"], "slots": { "门口": ["h.chukou"] } },
+    { "id": "w.jiudian", "type": "word", "zh": "酒店", "py": "jiǔ diàn", "pyd": "jiǔdiàn", "es": "hotel", "mission": "m1.didi", "tags": ["transporte", "hotel"] },
+    { "id": "w.jichang", "type": "word", "zh": "机场", "py": "jī chǎng", "pyd": "jīchǎng", "es": "aeropuerto", "mission": "m1.didi", "tags": ["transporte"] },
+    { "id": "w.huochezhan", "type": "word", "zh": "火车站", "py": "huǒ chē zhàn", "pyd": "huǒchēzhàn", "es": "estación de tren", "note": "El tren de alta velocidad a Dali sale de 昆明南站 (estación sur).", "mission": "m1.didi", "tags": ["transporte"] },
+    { "id": "c.wo-yao-qu-x", "type": "pattern", "zh": "我要去这个酒店。", "py": "wǒ yào qù zhè ge jiǔ diàn", "pyd": "Wǒ yào qù zhège jiǔdiàn.", "es": "Quiero ir a este hotel", "note": "Enseña la dirección en el móvil mientras lo dices.", "mission": "m1.didi", "tags": ["transporte"], "parts": ["w.zhege", "w.jiudian"], "slots": { "这个酒店": ["w.jiudian", "w.jichang", "w.huochezhan"] }, "accept": { "zh": ["去这个酒店。", "我去这个酒店。", "到这个酒店。"] } },
+    { "id": "c.zai-zher-ting", "type": "sentence", "zh": "在这儿停一下。", "py": "zài zhè r tíng yī xià", "pyd": "Zài zhèr tíng yíxià.", "es": "Pare aquí, por favor", "note": "Con 师傅 delante queda perfecto: 师傅，在这儿停一下。", "mission": "m1.didi", "tags": ["transporte"], "accept": { "zh": ["在这里停一下。", "停这儿。", "就停这儿吧。"] } },
+    { "id": "s.dao-le", "type": "sentence", "zh": "到了。", "py": "dào le", "pyd": "Dào le.", "es": "Ya hemos llegado", "mission": "m1.didi", "tags": ["transporte"] },
+    { "id": "c.yao-duojiu", "type": "sentence", "zh": "要多久？", "py": "yào duō jiǔ", "pyd": "Yào duō jiǔ?", "es": "¿Cuánto se tarda?", "mission": "m1.didi", "tags": ["transporte"] },
+    { "id": "s.mashang-dao", "type": "sentence", "zh": "马上到！", "py": "mǎ shàng dào", "pyd": "Mǎshàng dào!", "es": "¡Llego enseguida!", "note": "Frase favorita de 王师傅. “Enseguida” puede ser 2 minutos o 20.", "mission": "m1.didi", "tags": ["transporte"], "skills": ["L"] },
+    { "id": "w.zuobian", "type": "word", "zh": "左边", "py": "zuǒ biān", "pyd": "zuǒbian", "es": "a la izquierda", "mission": "m1.didi", "tags": ["direcciones"], "confusables": ["w.youbian"] },
+    { "id": "w.youbian", "type": "word", "zh": "右边", "py": "yòu biān", "pyd": "yòubian", "es": "a la derecha", "mission": "m1.didi", "tags": ["direcciones"], "confusables": ["w.zuobian"] },
+    { "id": "c.yizhi-zou", "type": "chunk", "zh": "一直走", "py": "yī zhí zǒu", "pyd": "yìzhí zǒu", "es": "todo recto", "mission": "m1.didi", "tags": ["direcciones"] },
+    { "id": "c.kai-man-yidianr", "type": "sentence", "zh": "开慢一点儿！", "py": "kāi màn yī diǎn r", "pyd": "Kāi màn yìdiǎnr!", "es": "¡Conduzca más despacio!", "note": "Para cuando 王师傅 se emociona. Con 师傅 y una sonrisa.", "mission": "m1.didi", "tags": ["transporte", "reparacion"] },
+    { "id": "c.kai-houbeixiang", "type": "sentence", "zh": "能开一下后备箱吗？", "py": "néng kāi yī xià hòu bèi xiāng ma", "pyd": "Néng kāi yíxià hòubèixiāng ma?", "es": "¿Puede abrir el maletero?", "mission": "m1.didi", "tags": ["transporte"] },
+
+    { "id": "c.wo-you-yuding", "type": "sentence", "zh": "我有预订。", "py": "wǒ yǒu yù dìng", "pyd": "Wǒ yǒu yùdìng.", "es": "Tengo una reserva", "mission": "m1.hotel", "tags": ["hotel"], "accept": { "zh": ["我订了房间。", "我预订了。"] } },
+    { "id": "s.nin-gui-xing", "type": "sentence", "zh": "您贵姓？", "py": "nín guì xìng", "pyd": "Nín guìxìng?", "es": "¿Su apellido, por favor?", "note": "Forma educada de preguntar el apellido. Respuesta: 我姓… + tu apellido, o enseña el pasaporte.", "mission": "m1.hotel", "tags": ["hotel"], "skills": ["L"] },
+    { "id": "w.huzhao", "type": "word", "zh": "护照", "py": "hù zhào", "pyd": "hùzhào", "es": "pasaporte", "mission": "m1.hotel", "tags": ["hotel", "documentos"] },
+    { "id": "c.zhe-shi-huzhao", "type": "sentence", "zh": "这是我的护照。", "py": "zhè shì wǒ de hù zhào", "pyd": "Zhè shì wǒ de hùzhào.", "es": "Este es mi pasaporte", "mission": "m1.hotel", "tags": ["hotel", "documentos"], "parts": ["w.huzhao"] },
+    { "id": "c.liang-ge-ren", "type": "chunk", "zh": "两个人。", "py": "liǎng ge rén", "pyd": "Liǎng ge rén.", "es": "Dos personas", "note": "En hoteles y restaurantes también oirás 几位？ (¿cuántos son?) → 两位。", "mission": "m1.hotel", "tags": ["hotel", "numeros"], "parts": ["w.liang"], "accept": { "zh": ["两位。", "两个。"] } },
+    { "id": "c.zhu-san-wan", "type": "pattern", "zh": "住三晚。", "py": "zhù sān wǎn", "pyd": "Zhù sān wǎn.", "es": "Nos quedamos tres noches", "lit": "alojarse tres noches", "note": "También oirás 住几天？ (¿cuántos días?): se entiende igual.", "mission": "m1.hotel", "tags": ["hotel", "numeros"], "slots": { "三": ["w.liang", "w.san", "w.si", "w.wu"] }, "accept": { "zh": ["住三天。", "三晚。", "三个晚上。"] } },
+    { "id": "w.fangjian", "type": "word", "zh": "房间", "py": "fáng jiān", "pyd": "fángjiān", "es": "habitación", "mission": "m1.hotel", "tags": ["hotel"] },
+    { "id": "w.fangka", "type": "word", "zh": "房卡", "py": "fáng kǎ", "pyd": "fángkǎ", "es": "tarjeta de la habitación", "mission": "m1.hotel", "tags": ["hotel"] },
+    { "id": "w.yajin", "type": "word", "zh": "押金", "py": "yā jīn", "pyd": "yājīn", "es": "fianza / depósito", "note": "Algunos hoteles piden una fianza al llegar y la devuelven al hacer el check-out; confirma el importe y cómo la reembolsan.", "mission": "m1.hotel", "tags": ["hotel", "dinero"] },
+    { "id": "c.zaocan-ji-dian", "type": "sentence", "zh": "早餐几点？", "py": "zǎo cān jǐ diǎn", "pyd": "Zǎocān jǐ diǎn?", "es": "¿A qué hora es el desayuno?", "mission": "m1.hotel", "tags": ["hotel", "comida", "horas"], "accept": { "zh": ["早饭几点？", "早餐几点开始？"] } },
+    { "id": "w.tuifang", "type": "word", "zh": "退房", "py": "tuì fáng", "pyd": "tuìfáng", "es": "dejar la habitación (check-out)", "mission": "m1.hotel", "tags": ["hotel"] },
+    { "id": "c.ji-dian-tuifang", "type": "sentence", "zh": "几点退房？", "py": "jǐ diǎn tuì fáng", "pyd": "Jǐ diǎn tuìfáng?", "es": "¿A qué hora hay que dejar la habitación?", "mission": "m1.hotel", "tags": ["hotel", "horas"], "parts": ["w.tuifang"] },
+    { "id": "h.dianti", "type": "word", "zh": "电梯", "py": "diàn tī", "pyd": "diàntī", "es": "Ascensor", "mission": "m1.hotel", "tags": ["cartel", "hotel"], "sign": true },
+    { "id": "c.ji-lou", "type": "sentence", "zh": "几楼？", "py": "jǐ lóu", "pyd": "Jǐ lóu?", "es": "¿Qué planta?", "note": "楼 = planta. 二楼 es la primera planta española (en China la baja es 一楼).", "mission": "m1.hotel", "tags": ["hotel", "numeros"] },
+    { "id": "c.kongtiao-huai-le", "type": "sentence", "zh": "空调坏了。", "py": "kōng tiáo huài le", "pyd": "Kōngtiáo huài le.", "es": "El aire acondicionado no funciona", "note": "X 坏了 = X está roto. Sirve para todo: 灯坏了 (la luz), 电视坏了 (la tele).", "mission": "m1.hotel", "tags": ["hotel", "problemas"] },
+    { "id": "c.meiyou-reshui", "type": "sentence", "zh": "没有热水。", "py": "méi yǒu rè shuǐ", "pyd": "Méiyǒu rè shuǐ.", "es": "No hay agua caliente", "mission": "m1.hotel", "tags": ["hotel", "problemas"], "parts": ["w.shui"] },
+    { "id": "c.jicun-xingli", "type": "sentence", "zh": "可以寄存行李吗？", "py": "kě yǐ jì cún xíng li ma", "pyd": "Kěyǐ jìcún xíngli ma?", "es": "¿Puedo dejar el equipaje en consigna?", "note": "Imprescindible el último día, antes del tren o del vuelo.", "mission": "m1.hotel", "tags": ["hotel"], "parts": ["w.xingli"] }
+  ],
+  "scenes": [
+    {
+      "id": "scene.m1.aeropuerto",
+      "setting_es": "Aeropuerto de Kunming. Después de buscar el 洗手间, compras agua en una tienda.",
+      "lines": [
+        { "speaker": "staff", "zh": "你好，要什么？", "py": "nǐ hǎo yào shén me", "es": "Hola, ¿qué quieres?" },
+        { "speaker": "me", "zh": "两瓶水。", "py": "liǎng píng shuǐ", "es": "Dos botellas de agua.", "focus": ["c.liang-ping-shui"] },
+        { "speaker": "staff", "zh": "要冰的吗？", "py": "yào bīng de ma", "es": "¿Las quieres frías?" },
+        { "speaker": "me", "zh": "不要冰的。", "py": "bù yào bīng de", "es": "No, del tiempo.", "focus": ["c.bu-yao-bing-de"] },
+        { "speaker": "staff", "zh": "六块。扫码还是现金？", "py": "liù kuài sǎo mǎ hái shi xiàn jīn", "es": "Seis yuanes. ¿Con el móvil o en efectivo?" },
+        { "speaker": "me", "zh": "扫码。", "py": "sǎo mǎ", "es": "Con el móvil.", "focus": ["c.ke-yi-saoma"] }
+      ]
+    },
+    {
+      "id": "scene.m1.didi",
+      "setting_es": "Punto de recogida de 网约车. Llega un coche blanco; el conductor baja la ventanilla.",
+      "lines": [
+        { "speaker": "wang", "zh": "你好！尾号多少？", "py": "nǐ hǎo wěi hào duō shao", "es": "¡Hola! ¿Últimos números?", "focus": ["s.weihao-duoshao"] },
+        { "speaker": "me", "zh": "五六七八。", "py": "wǔ liù qī bā", "es": "Cinco, seis, siete, ocho." },
+        { "speaker": "wang", "zh": "好，上车吧！去哪儿？", "py": "hǎo shàng chē ba qù nǎ r", "es": "¡Vale, sube! ¿Adónde?" },
+        { "speaker": "me", "zh": "我要去这个酒店。", "py": "wǒ yào qù zhè ge jiǔ diàn", "es": "Quiero ir a este hotel.", "focus": ["c.wo-yao-qu-x"] },
+        { "speaker": "wang", "zh": "没问题！马上到！", "py": "méi wèn tí mǎ shàng dào", "es": "¡Sin problema! ¡Llegamos enseguida!", "focus": ["s.mashang-dao"] },
+        { "speaker": "me", "zh": "师傅，在这儿停一下。", "py": "shī fu zài zhè r tíng yī xià", "es": "Señor, pare aquí, por favor.", "focus": ["c.shifu", "c.zai-zher-ting"] },
+        { "speaker": "wang", "zh": "好，到了！", "py": "hǎo dào le", "es": "¡Vale, hemos llegado!", "focus": ["s.dao-le"] }
+      ]
+    },
+    {
+      "id": "scene.m1.hotel",
+      "setting_es": "Recepción del hotel. 小周 sonríe detrás del mostrador.",
+      "lines": [
+        { "speaker": "zhou", "zh": "您好！", "py": "nín hǎo", "es": "¡Buenas!" },
+        { "speaker": "me", "zh": "你好，我有预订。", "py": "nǐ hǎo wǒ yǒu yù dìng", "es": "Hola, tengo una reserva.", "focus": ["c.wo-you-yuding"] },
+        { "speaker": "zhou", "zh": "好的。您的护照？", "py": "hǎo de nín de hù zhào", "es": "Muy bien. ¿Su pasaporte?" },
+        { "speaker": "me", "zh": "这是我的护照。", "py": "zhè shì wǒ de hù zhào", "es": "Aquí tiene mi pasaporte.", "focus": ["c.zhe-shi-huzhao"] },
+        { "speaker": "zhou", "zh": "住几晚？", "py": "zhù jǐ wǎn", "es": "¿Cuántas noches?" },
+        { "speaker": "me", "zh": "住三晚，两个人。", "py": "zhù sān wǎn liǎng ge rén", "es": "Tres noches, dos personas.", "focus": ["c.zhu-san-wan", "c.liang-ge-ren"] },
+        { "speaker": "zhou", "zh": "好的，这是房卡。押金两百块。", "py": "hǎo de zhè shì fáng kǎ yā jīn liǎng bǎi kuài", "es": "Perfecto, aquí tiene la tarjeta. La fianza son 200 yuanes.", "focus": ["w.fangka", "w.yajin"] }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg.m1.tienda",
+      "cast": ["staff"],
+      "goal_es": "Compra dos botellas de agua (no frías) en la tienda del aeropuerto y paga con el móvil.",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": { "speaker": "staff", "zh": "你好，要什么？", "py": "nǐ hǎo yào shén me", "es": "Hola, ¿qué quieres?" },
+          "intents": [ { "id": "ask-water", "hint_es": "Pide agua", "need": [{ "concept": "water" }], "examples": [{ "zh": "两瓶水。", "py": "liǎng píng shuǐ" }, { "zh": "我要水。", "py": "wǒ yào shuǐ" }], "next": "n2" } ],
+          "fallback": { "zh": "要什么？水？可乐？", "py": "yào shén me shuǐ kě lè", "es": "¿Qué quieres? ¿Agua? ¿Cola?", "retry": true }
+        },
+        "n2": {
+          "say": { "speaker": "staff", "zh": "几瓶？", "py": "jǐ píng", "es": "¿Cuántas botellas?" },
+          "intents": [ { "id": "how-many", "hint_es": "Di que quieres dos", "need": [{ "concept": "two" }], "examples": [{ "zh": "两瓶。", "py": "liǎng píng" }], "next": "n3" } ],
+          "fallback": { "zh": "几瓶？一瓶？两瓶？", "py": "jǐ píng yī píng liǎng píng", "es": "¿Cuántas? ¿Una? ¿Dos?", "retry": true }
+        },
+        "n3": {
+          "say": { "speaker": "staff", "zh": "要冰的吗？", "py": "yào bīng de ma", "es": "¿Frías?" },
+          "intents": [
+            { "id": "no-cold", "hint_es": "Di que no las quieres frías", "need": [{ "concept": "no-want" }], "examples": [{ "zh": "不要冰的。", "py": "bù yào bīng de" }], "next": "n4" },
+            { "id": "cold", "hint_es": "O que sí", "need": [{ "concept": "want-cold" }], "examples": [{ "zh": "要冰的。", "py": "yào bīng de" }], "next": "n4" }
+          ],
+          "fallback": { "zh": "冰的？不冰的？", "py": "bīng de bù bīng de", "es": "¿Fría? ¿Del tiempo?", "retry": true }
+        },
+        "n4": {
+          "say": { "speaker": "staff", "zh": "一共六块。", "py": "yī gòng liù kuài", "es": "Seis yuanes en total." },
+          "intents": [ { "id": "pay-phone", "hint_es": "Pregunta si puedes pagar con el móvil", "need": [{ "concept": "pay-qr" }], "examples": [{ "zh": "可以扫码吗？", "py": "kě yǐ sǎo mǎ ma" }], "next": "n5" } ],
+          "fallback": { "zh": "六块。扫码还是现金？", "py": "liù kuài sǎo mǎ hái shi xiàn jīn", "es": "Seis. ¿Móvil o efectivo?", "retry": true }
+        },
+        "n5": {
+          "say": { "speaker": "staff", "zh": "可以，扫这儿。", "py": "kě yǐ sǎo zhè r", "es": "Sí, escanea aquí." },
+          "intents": [ { "id": "thanks", "hint_es": "Da las gracias", "need": [{ "concept": "thanks" }], "next": "end" } ],
+          "fallback": { "zh": "好了，好了。", "py": "hǎo le hǎo le", "es": "Listo, listo.", "retry": true }
+        },
+        "end": { "end": true, "outcome_es": "Agua comprada y pagada con el móvil. Sello: **Primer yuan gastado**." }
+      }
+    },
+    {
+      "id": "dlg.m1.didi",
+      "cast": ["wang"],
+      "goal_es": "Sube al DiDi correcto, di adónde vas, sobrevive a la charla de 王师傅 y pide que pare en la puerta del hotel.",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": { "speaker": "wang", "zh": "你好！尾号多少？", "py": "nǐ hǎo wěi hào duō shao", "es": "¡Hola! ¿Últimos números?" },
+          "intents": [ { "id": "phone-tail", "hint_es": "Di las 4 últimas cifras de tu móvil", "need": [{ "concept": "digit", "count": 4 }], "examples": [{ "zh": "五六七八。", "py": "wǔ liù qī bā" }], "next": "n2" } ],
+          "fallback": { "zh": "尾号！手机号后四位！", "py": "wěi hào shǒu jī hào hòu sì wèi", "es": "¡Los últimos números! ¡Las cuatro últimas cifras del móvil!", "retry": true }
+        },
+        "n2": {
+          "say": { "speaker": "wang", "zh": "好，上车吧！去哪儿？", "py": "hǎo shàng chē ba qù nǎ r", "es": "¡Vale, sube! ¿Adónde?" },
+          "intents": [ { "id": "destination", "hint_es": "Di que vas a este hotel", "need": [{ "concept": "hotel" }], "examples": [{ "zh": "我要去这个酒店。", "py": "wǒ yào qù zhè ge jiǔ diàn" }], "next": "n3" } ],
+          "fallback": { "zh": "去哪儿？酒店吗？", "py": "qù nǎ r jiǔ diàn ma", "es": "¿Adónde? ¿A un hotel?", "retry": true }
+        },
+        "n3": {
+          "say": { "speaker": "wang", "zh": "好嘞！你们是哪国人？", "py": "hǎo lei nǐ men shì nǎ guó rén", "es": "¡Marchando! ¿De dónde sois?", "speed": 1.3 },
+          "intents": [
+            { "id": "spain", "hint_es": "Dile de dónde eres", "need": [{ "concept": "spain" }], "next": "n4" },
+            { "id": "slow", "hint_es": "O pídele que hable más despacio", "need": [{ "concept": "slow" }], "next": "n3b" },
+            { "id": "lost", "hint_es": "O di que no entiendes", "need": [{ "concept": "not-understand" }], "next": "n3b" }
+          ],
+          "fallback": { "zh": "哪国人？", "py": "nǎ guó rén", "es": "¿De qué país?", "retry": true }
+        },
+        "n3b": {
+          "say": { "speaker": "wang", "zh": "你们……是……哪国人？", "py": "nǐ men shì nǎ guó rén", "es": "¿Vosotros… sois… de qué país?", "speed": 0.8 },
+          "intents": [ { "id": "spain", "hint_es": "Dile de dónde eres", "need": [{ "concept": "spain" }], "next": "n4" } ],
+          "fallback": { "zh": "美国？英国？", "py": "měi guó yīng guó", "es": "¿Estados Unidos? ¿Inglaterra?", "retry": true }
+        },
+        "n4": {
+          "say": { "speaker": "wang", "zh": "西班牙！我喜欢西班牙足球！要二十分钟，马上到！", "py": "xī bān yá wǒ xǐ huan xī bān yá zú qiú yào èr shí fēn zhōng mǎ shàng dào", "es": "¡España! ¡Me encanta el fútbol español! Son veinte minutos, ¡llegamos enseguida!", "speed": 1.3 },
+          "intents": [
+            { "id": "ok", "hint_es": "Dile que vale", "need": [{ "concept": "yes" }], "next": "n5" },
+            { "id": "thanks", "hint_es": "O dale las gracias", "need": [{ "concept": "thanks" }], "next": "n5" },
+            { "id": "slow", "hint_es": "O pídele que vaya más despacio", "need": [{ "concept": "slow" }], "next": "n5" }
+          ],
+          "fallback": { "zh": "二十分钟，没问题！", "py": "èr shí fēn zhōng méi wèn tí", "es": "Veinte minutos, ¡sin problema!", "retry": true }
+        },
+        "n5": {
+          "say": { "speaker": "wang", "zh": "快到了。在哪儿停？", "py": "kuài dào le zài nǎ r tíng", "es": "Ya casi estamos. ¿Dónde paro?" },
+          "intents": [ { "id": "stop-here", "hint_es": "Pídele que pare aquí, en la puerta", "need": [{ "any_of": ["stop", "here", "door"] }], "examples": [{ "zh": "师傅，在这儿停一下。", "py": "shī fu zài zhè r tíng yī xià" }, { "zh": "在门口停一下。", "py": "zài mén kǒu tíng yī xià" }], "next": "n6" } ],
+          "fallback": { "zh": "这儿停吗？门口？", "py": "zhè r tíng ma mén kǒu", "es": "¿Paro aquí? ¿En la puerta?", "retry": true }
+        },
+        "n6": {
+          "say": { "speaker": "wang", "zh": "好，到了！再见！", "py": "hǎo dào le zài jiàn", "es": "¡Vale, llegamos! ¡Adiós!" },
+          "intents": [ { "id": "bye", "hint_es": "Despídete o dale las gracias", "need": [{ "any_of": ["thanks", "bye"] }], "next": "end" } ],
+          "fallback": { "zh": "再见！", "py": "zài jiàn", "es": "¡Adiós!", "retry": true }
+        },
+        "end": { "end": true, "outcome_es": "Has llegado al hotel con 王师傅 y sabes más de fútbol español que antes. Sello: **Taxi resuelto**." }
+      }
+    },
+    {
+      "id": "dlg.m1.hotel",
+      "cast": ["zhou"],
+      "goal_es": "Haz el check-in: di que tienes reserva, da el pasaporte, cuántos sois y cuántas noches, paga la fianza y consigue la contraseña del wifi.",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": { "speaker": "zhou", "zh": "您好！欢迎！", "py": "nín hǎo huān yíng", "es": "¡Buenas! ¡Bienvenidos!" },
+          "intents": [
+            { "id": "reservation", "hint_es": "Di que tienes una reserva", "need": [{ "concept": "reservation" }], "examples": [{ "zh": "你好，我有预订。", "py": "nǐ hǎo wǒ yǒu yù dìng" }], "next": "n2" },
+            { "id": "greet", "hint_es": "O saluda primero", "need": [{ "concept": "hello" }], "next": "n1b" }
+          ],
+          "fallback": { "zh": "您好，有预订吗？", "py": "nín hǎo yǒu yù dìng ma", "es": "Hola, ¿tiene reserva?", "retry": true }
+        },
+        "n1b": {
+          "say": { "speaker": "zhou", "zh": "有预订吗？", "py": "yǒu yù dìng ma", "es": "¿Tiene reserva?" },
+          "intents": [
+            { "id": "reservation", "hint_es": "Di que sí, que tienes reserva", "need": [{ "concept": "reservation" }], "next": "n2" },
+            { "id": "yes", "hint_es": "O simplemente que sí", "need": [{ "concept": "has-reservation" }], "examples": [{ "zh": "有。", "py": "yǒu" }], "next": "n2" }
+          ],
+          "fallback": { "zh": "预订，有吗？", "py": "yù dìng yǒu ma", "es": "Reserva, ¿tiene?", "retry": true }
+        },
+        "n2": {
+          "say": { "speaker": "zhou", "zh": "好的，请给我您的护照。", "py": "hǎo de qǐng gěi wǒ nín de hù zhào", "es": "Muy bien, deme su pasaporte, por favor." },
+          "intents": [ { "id": "passport", "hint_es": "Dale el pasaporte diciendo qué es", "need": [{ "concept": "passport" }], "examples": [{ "zh": "这是我的护照。", "py": "zhè shì wǒ de hù zhào" }], "next": "n3" } ],
+          "fallback": { "zh": "护照，护照。", "py": "hù zhào hù zhào", "es": "El pasaporte.", "retry": true }
+        },
+        "n3": {
+          "say": { "speaker": "zhou", "zh": "几位？住几晚？", "py": "jǐ wèi zhù jǐ wǎn", "es": "¿Cuántas personas? ¿Cuántas noches?" },
+          "intents": [ { "id": "people-nights", "hint_es": "Di cuántos sois y cuántas noches", "need": [{ "concept": "two-people" }, { "concept": "nights" }], "examples": [{ "zh": "两个人，住三晚。", "py": "liǎng ge rén zhù sān wǎn" }], "next": "n4" } ],
+          "fallback": { "zh": "几个人？住……几晚？", "py": "jǐ ge rén zhù jǐ wǎn", "es": "¿Cuántas personas? ¿Cuántas… noches?", "speed": 0.8, "retry": true }
+        },
+        "n4": {
+          "say": { "speaker": "zhou", "zh": "好的。押金两百块，扫码还是现金？", "py": "hǎo de yā jīn liǎng bǎi kuài sǎo mǎ hái shi xiàn jīn", "es": "Perfecto. La fianza son 200 yuanes, ¿móvil o efectivo?" },
+          "intents": [ { "id": "pay", "hint_es": "Di cómo pagas", "need": [{ "concept": "pay" }], "examples": [{ "zh": "扫码。", "py": "sǎo mǎ" }], "next": "n5" } ],
+          "fallback": { "zh": "押金，两百块。扫码？现金？", "py": "yā jīn liǎng bǎi kuài sǎo mǎ xiàn jīn", "es": "Fianza: 200. ¿Móvil? ¿Efectivo?", "retry": true }
+        },
+        "n5": {
+          "say": { "speaker": "zhou", "zh": "这是房卡，您的房间是幺二零八。", "py": "zhè shì fáng kǎ nín de fáng jiān shì yāo èr líng bā", "es": "Aquí tiene la tarjeta; su habitación es la 1208." },
+          "intents": [
+            { "id": "wifi", "hint_es": "Pregunta la contraseña del wifi", "need": [{ "concept": "wifi-password" }], "examples": [{ "zh": "无线网密码是多少？", "py": "wú xiàn wǎng mì mǎ shì duō shao" }], "next": "n6w" },
+            { "id": "breakfast", "hint_es": "O a qué hora es el desayuno", "need": [{ "concept": "breakfast" }, { "concept": "what-time" }], "next": "n6b" }
+          ],
+          "fallback": { "zh": "幺二零八。还有问题吗？", "py": "yāo èr líng bā hái yǒu wèn tí ma", "es": "La 1208. ¿Alguna pregunta más?", "retry": true }
+        },
+        "n6b": {
+          "say": { "speaker": "zhou", "zh": "早餐七点到十点，在二楼。", "py": "zǎo cān qī diǎn dào shí diǎn zài èr lóu", "es": "El desayuno es de siete a diez, en la segunda planta." },
+          "intents": [
+            { "id": "wifi", "hint_es": "Ahora pregunta la contraseña del wifi", "need": [{ "concept": "wifi-password" }], "next": "n6w" }
+          ],
+          "fallback": { "zh": "还有问题吗？", "py": "hái yǒu wèn tí ma", "es": "¿Algo más?", "retry": true }
+        },
+        "n6w": {
+          "say": { "speaker": "zhou", "zh": "密码是八个八。", "py": "mì mǎ shì bā ge bā", "es": "La contraseña son ocho ochos." },
+          "intents": [ { "id": "thanks", "hint_es": "Da las gracias", "need": [{ "concept": "thanks" }], "next": "end" } ],
+          "fallback": { "zh": "八个八：八八八八八八八八。", "py": "bā ge bā bā bā bā bā bā bā bā bā", "es": "Ocho ochos: 88888888.", "retry": true }
+        },
+        "end": { "end": true, "outcome_es": "Habitación 1208, wifi conectado y fianza pagada. Sello: **Check-in en Kunming** — etapa 1 completada." }
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "stage": 0,
+  "title_es": "El vuelo",
+  "place": "avion",
+  "summary_es": "Sonidos y tonos, cortesía básica, cómo salir del paso cuando no entiendes y los números. En el avión conoces a 李阿姨, que vuelve a Kunming.",
+  "missions": [
+    {
+      "id": "m0.sonidos",
+      "title_es": "Afinar el oído",
+      "cando_es": "Distinguir los 4 tonos y los sonidos que en español no existen",
+      "drills": ["tones", "tone_pairs", "minimal_pairs", "initials"],
+      "units": [],
+      "exercises": ["tone-draw", "minimal-pair", "shadow"],
+      "boss": null,
+      "gate": { "drill_accuracy": 0.7 }
+    },
+    {
+      "id": "m0.cortesia",
+      "title_es": "Hola, gracias, perdón",
+      "cando_es": "Saludar, dar las gracias, disculparte y decir de dónde eres",
+      "scene": "scene.m0.cortesia",
+      "units": ["w.nihao", "w.xiexie", "w.zaijian", "c.bu-keqi", "c.duibuqi", "c.bu-haoyisi", "c.meiguanxi", "w.shi", "c.bu-shi", "w.dui", "c.hao-de", "c.wo-shi-xibanyaren", "s.ni-shi-na-guo-ren", "w.nin-hao"],
+      "exercises": ["audio-action", "minimal-pair", "build", "say-it", "scene-reply"],
+      "boss": null,
+      "gate": { "units_min_stability_days": 2 }
+    },
+    {
+      "id": "m0.reparacion",
+      "title_es": "Cuando no entiendes nada",
+      "cando_es": "Pedir que hablen despacio, que repitan o que te lo escriban",
+      "scene": "scene.m0.reparacion",
+      "units": ["c.ting-bu-dong", "c.qing-shuo-man", "c.zai-shuo-yi-bian", "c.hui-yingyu", "c.yidianr-zhongwen", "c.neng-xie-xialai", "c.zhe-shi-shenme"],
+      "exercises": ["audio-action", "build", "say-it", "scene-reply", "what-changed"],
+      "boss": null,
+      "gate": { "units_min_stability_days": 2 }
+    },
+    {
+      "id": "m0.numeros",
+      "title_es": "Números y “esto”",
+      "cando_es": "Contar del 0 al 100, señalar algo y preguntar cuánto cuesta",
+      "scene": "scene.m0.numeros",
+      "units": ["w.ling", "w.yi", "w.er", "w.liang", "w.san", "w.si", "w.wu", "w.liu", "w.qi", "w.ba", "w.jiu", "w.shi-10", "w.bai", "w.yao", "w.kuai", "w.zhege", "c.wo-yao-zhege", "c.bu-yao", "c.duoshao-qian"],
+      "exercises": ["numbers-street", "minimal-pair", "slot", "build", "say-it"],
+      "boss": "dlg.m0.avion",
+      "gate": { "boss_min_score": 0.7, "units_min_stability_days": 2 }
+    }
+  ],
+  "units": [
+    { "id": "w.nihao", "type": "word", "zh": "你好", "py": "nǐ hǎo", "pyd": "Nǐ hǎo", "es": "Hola", "note": "Dos terceros tonos seguidos: el primero suena como segundo tono (ní hǎo).", "mission": "m0.cortesia", "tags": ["cortesia"] },
+    { "id": "w.nin-hao", "type": "word", "zh": "您好", "py": "nín hǎo", "pyd": "Nín hǎo", "es": "Hola (de usted)", "note": "Lo oirás en hoteles, tiendas y aeropuertos: es la versión respetuosa.", "mission": "m0.cortesia", "tags": ["cortesia"], "skills": ["L", "R"] },
+    { "id": "w.xiexie", "type": "word", "zh": "谢谢", "py": "xiè xie", "pyd": "Xièxie", "es": "Gracias", "note": "El segundo 谢 es neutro: corto y flojo.", "mission": "m0.cortesia", "tags": ["cortesia"] },
+    { "id": "w.zaijian", "type": "word", "zh": "再见", "py": "zài jiàn", "pyd": "Zàijiàn", "es": "Adiós", "note": "Entre jóvenes también oirás 拜拜 (bàibài).", "mission": "m0.cortesia", "tags": ["cortesia"] },
+    { "id": "c.bu-keqi", "type": "chunk", "zh": "不客气", "py": "bù kè qi", "pyd": "Bú kèqi", "es": "De nada", "lit": "no seas cortés", "note": "不 delante de cuarto tono se dice bú.", "mission": "m0.cortesia", "tags": ["cortesia"] },
+    { "id": "c.duibuqi", "type": "chunk", "zh": "对不起", "py": "duì bu qǐ", "pyd": "Duìbuqǐ", "es": "Lo siento / perdón", "note": "Para disculparte de verdad (pisar a alguien). Para pedir paso o llamar la atención, mejor 不好意思.", "mission": "m0.cortesia", "tags": ["cortesia"], "confusables": ["c.bu-haoyisi"] },
+    { "id": "c.bu-haoyisi", "type": "chunk", "zh": "不好意思", "py": "bù hǎo yì si", "pyd": "Bù hǎoyìsi", "es": "Perdone / disculpe", "note": "La palabra comodín: para pasar, para preguntar, para llamar al camarero, para excusarte por no entender.", "mission": "m0.cortesia", "tags": ["cortesia", "reparacion"] },
+    { "id": "c.meiguanxi", "type": "chunk", "zh": "没关系", "py": "méi guān xi", "pyd": "Méi guānxi", "es": "No pasa nada", "mission": "m0.cortesia", "tags": ["cortesia"] },
+    { "id": "w.shi", "type": "word", "zh": "是", "py": "shì", "pyd": "shì", "es": "ser / sí (es así)", "note": "En chino no hay un “sí” universal: se repite el verbo o se dice 对.", "mission": "m0.cortesia", "tags": ["basico"], "confusables": ["w.si", "w.shi-10"] },
+    { "id": "c.bu-shi", "type": "chunk", "zh": "不是", "py": "bù shì", "pyd": "Bú shì", "es": "No (no es eso)", "mission": "m0.cortesia", "tags": ["basico"] },
+    { "id": "w.dui", "type": "word", "zh": "对", "py": "duì", "pyd": "Duì", "es": "Correcto / sí, eso es", "mission": "m0.cortesia", "tags": ["basico"] },
+    { "id": "c.hao-de", "type": "chunk", "zh": "好的", "py": "hǎo de", "pyd": "Hǎo de", "es": "Vale / de acuerdo", "mission": "m0.cortesia", "tags": ["basico"] },
+    { "id": "c.wo-shi-xibanyaren", "type": "sentence", "zh": "我是西班牙人。", "py": "wǒ shì xī bān yá rén", "pyd": "Wǒ shì Xībānyá rén.", "es": "Soy español / española", "note": "西班牙 = España; 人 = persona. Igual para cualquier país: 中国人, 法国人…", "mission": "m0.cortesia", "tags": ["smalltalk"], "parts": ["w.shi"] },
+    { "id": "s.ni-shi-na-guo-ren", "type": "sentence", "zh": "你是哪国人？", "py": "nǐ shì nǎ guó rén", "pyd": "Nǐ shì nǎ guó rén?", "es": "¿De qué país eres?", "note": "La pregunta que más te van a hacer. Respuesta: 我是西班牙人。", "mission": "m0.cortesia", "tags": ["smalltalk"], "skills": ["L", "R"] },
+
+    { "id": "c.ting-bu-dong", "type": "sentence", "zh": "我听不懂。", "py": "wǒ tīng bu dǒng", "pyd": "Wǒ tīng bu dǒng.", "es": "No (te) entiendo", "lit": "escucho y no entiendo", "note": "Es “no lo entiendo al oírlo”. Para un texto escrito sería 看不懂.", "mission": "m0.reparacion", "tags": ["reparacion"] },
+    { "id": "c.qing-shuo-man", "type": "sentence", "zh": "请说慢一点儿。", "py": "qǐng shuō màn yī diǎn r", "pyd": "Qǐng shuō màn yìdiǎnr.", "es": "Más despacio, por favor", "note": "La frase más útil del viaje. 一点儿 = un poco; en el sur muchos dicen 一点 sin la -r.", "mission": "m0.reparacion", "tags": ["reparacion"], "accept": { "zh": ["请说慢一点。", "慢一点。", "慢点儿说。"] } },
+    { "id": "c.zai-shuo-yi-bian", "type": "sentence", "zh": "请再说一遍。", "py": "qǐng zài shuō yī biàn", "pyd": "Qǐng zài shuō yí biàn.", "es": "¿Puede repetirlo, por favor?", "lit": "por favor, di otra vez una vez", "mission": "m0.reparacion", "tags": ["reparacion"] },
+    { "id": "c.hui-yingyu", "type": "sentence", "zh": "你会说英语吗？", "py": "nǐ huì shuō yīng yǔ ma", "pyd": "Nǐ huì shuō Yīngyǔ ma?", "es": "¿Hablas inglés?", "note": "吗 al final convierte cualquier frase en pregunta de sí/no.", "mission": "m0.reparacion", "tags": ["reparacion"] },
+    { "id": "c.yidianr-zhongwen", "type": "sentence", "zh": "我只会说一点儿中文。", "py": "wǒ zhǐ huì shuō yī diǎn r zhōng wén", "pyd": "Wǒ zhǐ huì shuō yìdiǎnr Zhōngwén.", "es": "Solo hablo un poco de chino", "note": "Respuesta corta y válida: 一点儿。", "mission": "m0.reparacion", "tags": ["reparacion", "smalltalk"] },
+    { "id": "c.neng-xie-xialai", "type": "sentence", "zh": "能帮我写下来吗？", "py": "néng bāng wǒ xiě xià lái ma", "pyd": "Néng bāng wǒ xiě xiàlái ma?", "es": "¿Me lo puede escribir?", "note": "Muy útil con direcciones, precios y nombres: luego lo enseñas o lo traduces.", "mission": "m0.reparacion", "tags": ["reparacion"] },
+    { "id": "c.zhe-shi-shenme", "type": "sentence", "zh": "这是什么？", "py": "zhè shì shén me", "pyd": "Zhè shì shénme?", "es": "¿Qué es esto?", "mission": "m0.reparacion", "tags": ["reparacion", "comida"], "parts": ["w.shi"] },
+
+    { "id": "w.ling", "type": "word", "zh": "零", "py": "líng", "pyd": "líng", "es": "cero", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.yi", "type": "word", "zh": "一", "py": "yī", "pyd": "yī", "es": "uno", "note": "Cambia de tono según lo que venga detrás (yì, yí). En teléfonos y habitaciones se dice 幺 (yāo).", "mission": "m0.numeros", "tags": ["numeros"], "confusables": ["w.qi"] },
+    { "id": "w.er", "type": "word", "zh": "二", "py": "èr", "pyd": "èr", "es": "dos (al contar)", "note": "Para contar cosas se usa 两: 两瓶水, 两个人.", "mission": "m0.numeros", "tags": ["numeros"], "confusables": ["w.liang"] },
+    { "id": "w.liang", "type": "word", "zh": "两", "py": "liǎng", "pyd": "liǎng", "es": "dos (de algo)", "note": "两 + clasificador: 两个, 两瓶, 两位. 二 para números: 二十二.", "mission": "m0.numeros", "tags": ["numeros"], "confusables": ["w.er"] },
+    { "id": "w.san", "type": "word", "zh": "三", "py": "sān", "pyd": "sān", "es": "tres", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.si", "type": "word", "zh": "四", "py": "sì", "pyd": "sì", "es": "cuatro", "note": "Cuidado con 十 (shí, diez): s sin enrollar y tono que cae.", "mission": "m0.numeros", "tags": ["numeros"], "confusables": ["w.shi-10", "w.shi"] },
+    { "id": "w.wu", "type": "word", "zh": "五", "py": "wǔ", "pyd": "wǔ", "es": "cinco", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.liu", "type": "word", "zh": "六", "py": "liù", "pyd": "liù", "es": "seis", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.qi", "type": "word", "zh": "七", "py": "qī", "pyd": "qī", "es": "siete", "note": "q = j con un soplo de aire. No es la “q” española.", "mission": "m0.numeros", "tags": ["numeros"], "confusables": ["w.yi"] },
+    { "id": "w.ba", "type": "word", "zh": "八", "py": "bā", "pyd": "bā", "es": "ocho", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.jiu", "type": "word", "zh": "九", "py": "jiǔ", "pyd": "jiǔ", "es": "nueve", "note": "Suena igual que 酒 (alcohol). Los chistes se hacen solos.", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.shi-10", "type": "word", "zh": "十", "py": "shí", "pyd": "shí", "es": "diez", "note": "十一 = 11, 二十 = 20, 二十二 = 22, 九十九 = 99.", "mission": "m0.numeros", "tags": ["numeros"], "confusables": ["w.si", "w.shi"] },
+    { "id": "w.bai", "type": "word", "zh": "百", "py": "bǎi", "pyd": "bǎi", "es": "cien(to)", "note": "一百 = 100, 一百二十八 = 128.", "mission": "m0.numeros", "tags": ["numeros"] },
+    { "id": "w.yao", "type": "word", "zh": "幺", "py": "yāo", "pyd": "yāo", "es": "uno (en teléfonos, habitaciones, matrículas)", "note": "Para que no se confunda con 七 al dictar cifras: 幺三八 = 138.", "mission": "m0.numeros", "tags": ["numeros"], "skills": ["L"] },
+    { "id": "w.kuai", "type": "word", "zh": "块", "py": "kuài", "pyd": "kuài", "es": "yuan (hablado)", "note": "En carteles verás 元; al hablar todos dicen 块: 二十块 = 20 yuanes.", "mission": "m0.numeros", "tags": ["numeros", "dinero"] },
+    { "id": "w.zhege", "type": "word", "zh": "这个", "py": "zhè ge", "pyd": "zhège", "es": "este / esto", "note": "Tu mejor amigo: señalas y dices 这个.", "mission": "m0.numeros", "tags": ["basico", "compras"] },
+    { "id": "c.wo-yao-zhege", "type": "pattern", "zh": "我要这个。", "py": "wǒ yào zhè ge", "pyd": "Wǒ yào zhège.", "es": "Quiero este", "note": "我要 + lo que sea. Sirve en tiendas, restaurantes y taquillas.", "mission": "m0.numeros", "tags": ["compras"], "parts": ["w.zhege"] },
+    { "id": "c.bu-yao", "type": "chunk", "zh": "不要，谢谢。", "py": "bù yào xiè xie", "pyd": "Bú yào, xièxie.", "es": "No, gracias (no lo quiero)", "note": "Para vendedores insistentes y bolsas de plástico.", "mission": "m0.numeros", "tags": ["compras"], "parts": ["w.xiexie"] },
+    { "id": "c.duoshao-qian", "type": "chunk", "zh": "多少钱？", "py": "duō shao qián", "pyd": "Duōshao qián?", "es": "¿Cuánto cuesta?", "lit": "¿cuánto dinero?", "mission": "m0.numeros", "tags": ["compras", "dinero"] }
+  ],
+  "scenes": [
+    {
+      "id": "scene.m0.cortesia",
+      "setting_es": "En el avión a Kunming. La señora del asiento de al lado no deja de mirarte.",
+      "lines": [
+        { "speaker": "li", "zh": "你好！", "py": "nǐ hǎo", "es": "¡Hola!" },
+        { "speaker": "me", "zh": "你好！", "py": "nǐ hǎo", "es": "¡Hola!" },
+        { "speaker": "li", "zh": "你是哪国人？", "py": "nǐ shì nǎ guó rén", "es": "¿De qué país eres?", "focus": ["s.ni-shi-na-guo-ren"] },
+        { "speaker": "me", "zh": "我是西班牙人。", "py": "wǒ shì xī bān yá rén", "es": "Soy español.", "focus": ["c.wo-shi-xibanyaren"] },
+        { "speaker": "li", "zh": "西班牙！好，好！", "py": "xī bān yá hǎo hǎo", "es": "¡España! ¡Qué bien!" },
+        { "speaker": "me", "zh": "谢谢！", "py": "xiè xie", "es": "¡Gracias!", "focus": ["w.xiexie"] }
+      ]
+    },
+    {
+      "id": "scene.m0.reparacion",
+      "setting_es": "李阿姨 se anima y empieza a hablar a toda velocidad.",
+      "lines": [
+        { "speaker": "li", "zh": "你们去昆明玩吗？昆明很好玩！", "py": "nǐ men qù kūn míng wán ma kūn míng hěn hǎo wán", "es": "¿Vais a Kunming de viaje? ¡Kunming es muy divertido!", "speed": 1.25 },
+        { "speaker": "me", "zh": "不好意思，我听不懂。", "py": "bù hǎo yì si wǒ tīng bu dǒng", "es": "Perdone, no entiendo.", "focus": ["c.bu-haoyisi", "c.ting-bu-dong"] },
+        { "speaker": "me", "zh": "请说慢一点儿。", "py": "qǐng shuō màn yī diǎn r", "es": "Más despacio, por favor.", "focus": ["c.qing-shuo-man"] },
+        { "speaker": "li", "zh": "好……你会说中文吗？", "py": "hǎo nǐ huì shuō zhōng wén ma", "es": "Vale… ¿Hablas chino?", "speed": 0.85 },
+        { "speaker": "me", "zh": "我只会说一点儿中文。", "py": "wǒ zhǐ huì shuō yī diǎn r zhōng wén", "es": "Solo hablo un poco de chino.", "focus": ["c.yidianr-zhongwen"] }
+      ]
+    },
+    {
+      "id": "scene.m0.numeros",
+      "setting_es": "En una tienda del aeropuerto, antes de embarcar. La dependienta habla rápido; tú señalas.",
+      "lines": [
+        { "speaker": "staff", "zh": "要喝什么？", "py": "yào hē shén me", "es": "¿Qué quiere beber?" },
+        { "speaker": "me", "zh": "我要这个。多少钱？", "py": "wǒ yào zhè ge duō shao qián", "es": "Quiero esto. ¿Cuánto es?", "focus": ["c.wo-yao-zhege", "c.duoshao-qian"] },
+        { "speaker": "staff", "zh": "十五块。", "py": "shí wǔ kuài", "es": "Quince yuanes.", "focus": ["w.shi-10", "w.wu", "w.kuai"] },
+        { "speaker": "li", "zh": "太贵了！不要，不要！", "py": "tài guì le bù yào bù yào", "es": "¡Qué caro! ¡No, no!", "focus": ["c.bu-yao"] }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg.m0.avion",
+      "cast": ["li"],
+      "goal_es": "Habla con 李阿姨 hasta el aterrizaje: salúdala, dile de dónde eres, cuánto chino hablas y pídele que vaya más despacio cuando se embale.",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": { "speaker": "li", "zh": "你好！", "py": "nǐ hǎo", "es": "¡Hola!" },
+          "intents": [ { "id": "greet", "hint_es": "Salúdala", "need": [{ "concept": "hello" }], "examples": [{ "zh": "你好！", "py": "nǐ hǎo" }], "next": "n2" } ],
+          "fallback": { "zh": "你好你好！", "py": "nǐ hǎo nǐ hǎo", "es": "¡Hola, hola!", "retry": true }
+        },
+        "n2": {
+          "say": { "speaker": "li", "zh": "你是哪国人？", "py": "nǐ shì nǎ guó rén", "es": "¿De qué país eres?" },
+          "intents": [
+            { "id": "spain", "hint_es": "Dile que eres de España", "need": [{ "concept": "spain" }], "examples": [{ "zh": "我是西班牙人。", "py": "wǒ shì xī bān yá rén" }], "next": "n3" },
+            { "id": "lost", "hint_es": "Di que no entiendes", "need": [{ "concept": "not-understand" }], "next": "n2b" }
+          ],
+          "fallback": { "zh": "哪国人？中国人？美国人？", "py": "nǎ guó rén zhōng guó rén měi guó rén", "es": "¿De qué país? ¿Chino? ¿Americano?", "retry": true }
+        },
+        "n2b": {
+          "say": { "speaker": "li", "zh": "你……是……哪国人？", "py": "nǐ shì nǎ guó rén", "es": "¿De… qué… país… eres?", "speed": 0.75 },
+          "intents": [ { "id": "spain", "hint_es": "Dile que eres de España", "need": [{ "concept": "spain" }], "examples": [{ "zh": "我是西班牙人。", "py": "wǒ shì xī bān yá rén" }], "next": "n3" } ],
+          "fallback": { "zh": "中国人？美国人？", "py": "zhōng guó rén měi guó rén", "es": "¿Chino? ¿Americano?", "retry": true }
+        },
+        "n3": {
+          "say": { "speaker": "li", "zh": "哦，西班牙！你会说中文吗？", "py": "ò xī bān yá nǐ huì shuō zhōng wén ma", "es": "¡Ah, España! ¿Hablas chino?" },
+          "intents": [ { "id": "a-little", "hint_es": "Dile que solo un poco", "need": [{ "concept": "a-little" }], "examples": [{ "zh": "一点儿。", "py": "yī diǎn r" }, { "zh": "我只会说一点儿中文。", "py": "wǒ zhǐ huì shuō yī diǎn r zhōng wén" }], "next": "n4" } ],
+          "fallback": { "zh": "中文，你会说吗？", "py": "zhōng wén nǐ huì shuō ma", "es": "Chino, ¿lo hablas?", "retry": true }
+        },
+        "n4": {
+          "say": { "speaker": "li", "zh": "很好！你们去昆明玩吗？我家在昆明，我有一家米线店！", "py": "hěn hǎo nǐ men qù kūn míng wán ma wǒ jiā zài kūn míng wǒ yǒu yī jiā mǐ xiàn diàn", "es": "¡Muy bien! ¿Vais a Kunming de viaje? Mi casa está en Kunming, ¡tengo un local de fideos!", "speed": 1.3 },
+          "intents": [
+            { "id": "slow", "hint_es": "Pídele que hable más despacio", "need": [{ "concept": "slow" }], "examples": [{ "zh": "请说慢一点儿。", "py": "qǐng shuō màn yī diǎn r" }], "next": "n5" },
+            { "id": "repeat", "hint_es": "O que lo repita", "need": [{ "concept": "again" }], "next": "n5" },
+            { "id": "lost", "hint_es": "O di que no entiendes", "need": [{ "concept": "not-understand" }], "next": "n5" }
+          ],
+          "fallback": { "zh": "啊？", "py": "a", "es": "¿Eh?", "retry": true }
+        },
+        "n5": {
+          "say": { "speaker": "li", "zh": "好，我说慢一点儿。你们……去……昆明吗？", "py": "hǎo wǒ shuō màn yī diǎn r nǐ men qù kūn míng ma", "es": "Vale, hablo más despacio. ¿Vais… a… Kunming?", "speed": 0.75 },
+          "intents": [ { "id": "yes", "hint_es": "Dile que sí", "need": [{ "any_of": ["yes", "go-affirmative"] }], "examples": [{ "zh": "去。", "py": "qù" }, { "zh": "对。", "py": "duì" }], "next": "n6" } ],
+          "fallback": { "zh": "昆明，去吗？", "py": "kūn míng qù ma", "es": "Kunming, ¿vais?", "retry": true }
+        },
+        "n6": {
+          "say": { "speaker": "li", "zh": "太好了！这是我的米线店。再见！", "py": "tài hǎo le zhè shì wǒ de mǐ xiàn diàn zài jiàn", "es": "¡Genial! Este es mi local de fideos. ¡Adiós!" },
+          "intents": [ { "id": "thanks-bye", "hint_es": "Dale las gracias o despídete", "need": [{ "any_of": ["thanks", "bye"] }], "examples": [{ "zh": "谢谢！再见！", "py": "xiè xie zài jiàn" }], "next": "end" } ],
+          "fallback": { "zh": "再见，再见！", "py": "zài jiàn zài jiàn", "es": "¡Adiós, adiós!", "retry": true }
+        },
+        "end": { "end": true, "outcome_es": "李阿姨 te da una tarjeta de su local de 米线 en Kunming. Sello: **Primer contacto**." }
+      }
+    }
+  ]
+}
