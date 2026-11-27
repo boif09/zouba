@@ -1,0 +1,4 @@
+# Audios generados en las pruebas de voz (se regeneran con spike/tts/gen.py)
+spike/tts/out/
+node_modules/
+.env
