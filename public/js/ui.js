@@ -102,20 +102,16 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // SVG estáticos y de confianza: se parsean como imagen, no como HTML.
 const svgFrom = (markup) => document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true);
 
-const CAT_FACES = {
-  happy: '<circle cx="24" cy="30" r="3.4" fill="#1E2433"/><circle cx="40" cy="30" r="3.4" fill="#1E2433"/><path d="M29 37 q3 3 6 0" stroke="#1E2433" stroke-width="2" fill="none" stroke-linecap="round"/>',
-  joy: '<path d="M20 30 q4 -5 8 0 M36 30 q4 -5 8 0" stroke="#1E2433" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M26 37 q6 7 12 0" stroke="#1E2433" stroke-width="2.4" fill="#E9488A" stroke-linecap="round"/>',
-  calm: '<path d="M20 31 h8 M36 31 h8" stroke="#1E2433" stroke-width="2.6" stroke-linecap="round"/><path d="M29 38 q3 2 6 0" stroke="#1E2433" stroke-width="2" fill="none" stroke-linecap="round"/>',
-};
-/** El gato 猫老板, mascota de la app. mood: happy | joy | calm */
-export function cat(mood = 'happy', { big = false, label = 'El gato 猫老板' } = {}) {
-  const svg = svgFrom(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="cat${big ? ' big' : ''}" role="img" aria-label="${label}">
-    <path d="M14 22 L18 6 L28 16 Z M50 22 L46 6 L36 16 Z" fill="#F2A541"/><path d="M17 18 L19 10 L24 15 Z M47 18 L45 10 L40 15 Z" fill="#FFB3C8"/>
-    <ellipse cx="32" cy="34" rx="22" ry="20" fill="#F2A541"/><ellipse cx="32" cy="40" rx="13" ry="10" fill="#FFE3B8"/>
-    <path d="M27 12 q5 4 10 0 M24 18 q8 4 16 0" stroke="#D9862A" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${CAT_FACES[mood] || CAT_FACES.happy}
-    <path d="M8 34h10M8 39h10M46 34h10M46 39h10" stroke="#C57A1F" stroke-width="1.6"/></svg>`);
-  return svg;
+// Aloy, la gata de Xavi y Judit, es la mascota (tools/img/mascota.py recorta las poses de Nano Banana).
+// mood: wave (saluda) · joy (salta de alegría) · think (piensa) · cheer (pulgar arriba, ánimo) · lantern
+// (farolillo, final de sesión) · face (solo la cara, para iconos pequeños).
+const ALOY = { wave: 'saluda', happy: 'saluda', joy: 'salta', think: 'piensa', calm: 'piensa', cheer: 'animo', lantern: 'farolillo', face: 'cara' };
+export function cat(mood = 'wave', { big = false, label = 'Aloy' } = {}) {
+  const pose = ALOY[mood] || 'saluda';
+  const img = el('img', { src: `img/aloy-${pose}.webp`, alt: label, class: `cat${big ? ' big' : ''}${pose === 'cara' ? ' face' : ''}`, decoding: 'async' });
+  // Si falta una pose (aún no generada), se usa la de pensar.
+  img.addEventListener('error', () => { if (!img.src.endsWith('aloy-piensa.webp')) img.src = 'img/aloy-piensa.webp'; }, { once: true });
+  return img;
 }
 
 export function flame() {
@@ -138,9 +134,11 @@ export function confetti(count = 36) {
 
 const CHEERS = ['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡Perfecto!', '太好了!', '加油!'];
 /** Aviso de acierto que sube desde abajo y se va solo (no bloquea). */
-export function cheer(text = CHEERS[Math.floor(Math.random() * CHEERS.length)]) {
+const ENCOURAGE = ['¡Ánimo!', 'La próxima sale', 'Casi, casi', '没关系!'];
+export function cheer(text, { good = true } = {}) {
   document.querySelectorAll('.cheer').forEach((c) => c.remove());
-  const node = el('div', { class: 'cheer', role: 'status' }, cat('joy', { label: '' }), text);
+  const list = good ? CHEERS : ENCOURAGE;
+  const node = el('div', { class: `cheer${good ? '' : ' soft'}`, role: 'status' }, cat('face', { label: '' }), text ?? list[Math.floor(Math.random() * list.length)]);
   document.body.append(node);
   setTimeout(() => node.remove(), 1400);
 }

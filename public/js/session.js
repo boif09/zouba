@@ -103,13 +103,20 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
   const streakChip = el('span', { class: 'streak', hidden: true });
   let streak = 0;
   const streakNum = el('span');
+  let misses = 0;
   streakChip.append(flame(), streakNum);
   const score = (good) => {
     streak = good ? streak + 1 : 0;
     stats.bestStreak = Math.max(stats.bestStreak || 0, streak);
     streakChip.hidden = streak < 2;
     streakNum.textContent = String(streak);
-    if (!good) return;
+    if (!good) {
+      // Tras dos fallos seguidos, Aloy anima (sin agobiar en cada error).
+      misses += 1;
+      if (misses >= 2) { cheer(undefined, { good: false }); misses = 0; }
+      return;
+    }
+    misses = 0;
     // Cada acierto se celebra; cada 5 seguidos, confeti.
     cheer(streak >= 5 && streak % 5 === 0 ? `¡${streak} seguidos!` : undefined);
     if (streak >= 5 && streak % 5 === 0) confetti();
@@ -237,7 +244,7 @@ export function summaryView(app, stats, onAgain, onHome) {
   const learned = stats.learned.map((id) => app.content.index.units.get(id)).filter(Boolean);
   setTimeout(() => confetti(48), 150);
   return el('div', { class: 'card stack summary' },
-    cat('joy', { big: true }),
+    cat('lantern', { big: true }),
     el('h2', {}, '¡Sesión completada!'),
     learned.length
       ? el('div', {}, el('p', {}, 'Hoy habéis conocido:'), el('ul', {}, learned.map((u) => el('li', {}, el('span', { class: 'zh small' }, u.zh), ` ${u.es}`))))

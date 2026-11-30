@@ -126,7 +126,7 @@ async function home() {
   const pct = mission?.units.length ? Math.round((learned / mission.units.length) * 100) : 0;
 
   mount(view,
-    el('div', { class: 'hello' }, cat(yesterdayCount ? 'happy' : 'joy'),
+    el('div', { class: 'hello' }, cat(yesterdayCount ? 'think' : 'wave'),
       el('div', { class: 'say' }, el('span', { class: 'zh' }, greeting), `${app.settings.displayName ? `, ${app.settings.displayName}` : ''}. ${line}`)),
     el('div', { class: 'next' },
       mission ? el('span', { class: 'chip' }, `Etapa ${mission.stage} · ${app.content.stages.find((st) => st.stage === mission.stage)?.title_es ?? ''}`) : null,
