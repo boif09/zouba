@@ -70,7 +70,7 @@ test('el repaso incluye al menos una de escuchar y una de decir si hay vencidas'
 
 test('el diálogo final aparece cuando todas las unidades de la misión están asentadas', () => {
   const states = new Map();
-  const progress = { 'm0.cortesia': { status: 'passed' }, 'm0.reparacion': { status: 'passed' } };
+  const progress = { 'm0.cortesia': { status: 'passed' }, 'm0.avion': { status: 'passed' }, 'm0.reparacion': { status: 'passed' } };
   const mission = currentMission(index, progress);
   assert.equal(mission.id, 'm0.numeros');
   for (const id of mission.units) states.set(stateKey(id, 'L'), stateFor(0.5, RATING.EASY));
@@ -80,7 +80,7 @@ test('el diálogo final aparece cuando todas las unidades de la misión están a
 
 test('el jefe aparece también en sesiones de 5 minutos y no se adelanta la misión siguiente', () => {
   const states = new Map();
-  const progress = { 'm0.cortesia': { status: 'passed' }, 'm0.reparacion': { status: 'passed' } };
+  const progress = { 'm0.cortesia': { status: 'passed' }, 'm0.avion': { status: 'passed' }, 'm0.reparacion': { status: 'passed' } };
   for (const id of index.missions.find((m) => m.id === 'm0.numeros').units.slice(0, -2)) states.set(stateKey(id, 'L'), stateFor(0.5, RATING.EASY));
   const partial = planSession({ index, states, missionProgress: progress, minutes: 15, now: NOW });
   const fresh = partial.steps.filter((s) => s.type === 'new').map((s) => s.unitId);

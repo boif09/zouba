@@ -380,7 +380,8 @@ input[type="text"], input[type="time"], select {
 .toast.good { background: color-mix(in srgb, var(--jade) 18%, var(--card)); box-shadow: 0 5px 0 color-mix(in srgb, var(--jade) 45%, var(--card)); }
 .toast.bad { background: color-mix(in srgb, var(--chili) 12%, var(--card)); box-shadow: 0 5px 0 color-mix(in srgb, var(--chili) 35%, var(--card)); }
 .toast .btn { flex-basis: 100%; }
-.game-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.game-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.game-glyph { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, .22); font-family: var(--font-zh); font-weight: 900; font-size: 2.2rem; }
 .game-link {
   display: grid; justify-items: center; gap: 6px; text-align: center; border: 0; border-radius: 20px; padding: 10px 6px 12px; cursor: pointer;
   background: var(--c); color: #fff; box-shadow: 0 5px 0 var(--cd); font: inherit; font-weight: 800; font-size: .86rem; line-height: 1.15;

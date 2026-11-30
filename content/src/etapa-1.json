@@ -9,7 +9,7 @@
       "title_es": "El aeropuerto de Changshui",
       "cando_es": "Leer los carteles básicos, encontrar el baño y comprar agua pagando con el móvil",
       "scene": "scene.m1.aeropuerto",
-      "units": ["b.ren", "b.kou", "b.chu", "b.ru", "h.chukou", "h.rukou", "h.cesuo", "b.shou", "w.xishoujian", "h.nan", "h.nu", "h.daoda", "h.chufa", "w.xingli", "h.xingli-tiqu", "c.cesuo-zai-nar", "w.shui", "b.da", "b.xiao", "w.ping", "w.kele", "c.liang-ping-shui", "c.bu-yao-bing-de", "c.yigong-duoshao", "c.tai-gui-le", "c.ke-yi-saoma", "w.weixin", "w.zhifubao", "c.ke-yi-shuaka", "c.xianjin-ke-yi-ma", "w.shouji", "c.wifi-mima"],
+      "units": ["b.kou", "b.chu", "b.ru", "h.chukou", "h.rukou", "b.shou", "w.xishoujian", "h.nan", "h.nu", "h.daoda", "h.chufa", "w.xingli", "h.xingli-tiqu", "c.cesuo-zai-nar", "w.shui", "b.da", "b.xiao", "w.ping", "w.kele", "c.liang-ping-shui", "c.bu-yao-bing-de", "c.yigong-duoshao", "c.tai-gui-le", "c.ke-yi-saoma", "w.weixin", "w.zhifubao", "c.ke-yi-shuaka", "c.xianjin-ke-yi-ma", "w.shouji", "c.wifi-mima"],
       "exercises": ["sign-hunt", "audio-action", "numbers-street", "slot", "build", "say-it", "scene-reply", "what-changed"],
       "boss": "dlg.m1.tienda",
       "gate": { "boss_min_score": 0.7, "units_min_stability_days": 3 }
@@ -36,13 +36,11 @@
     }
   ],
   "units": [
-    { "id": "b.ren", "type": "char", "zh": "人", "py": "rén", "pyd": "rén", "es": "persona", "note": "Las dos piernas de alguien que camina: la de atrás y la que da el paso.", "mission": "m1.aeropuerto", "tags": ["bloque"], "skills": ["R"], "img": "ren" },
     { "id": "b.kou", "type": "char", "zh": "口", "py": "kǒu", "pyd": "kǒu", "es": "boca, abertura", "note": "Una boca abierta de par en par gritando «¡hola!». Por eso 口 también es una abertura: 出口 es «la boca por la que se sale».", "mission": "m1.aeropuerto", "tags": ["bloque"], "skills": ["R"], "img": "kou" },
     { "id": "b.chu", "type": "char", "zh": "出", "py": "chū", "pyd": "chū", "es": "salir", "note": "Una planta que sale de su maceta: la caja de abajo es la maceta y la de arriba, las hojas abriéndose.", "mission": "m1.aeropuerto", "tags": ["bloque"], "skills": ["R"], "img": "chu" },
     { "id": "b.ru", "type": "char", "zh": "入", "py": "rù", "pyd": "rù", "es": "entrar", "note": "Una tienda de campaña: el viajero entra a gatas y solo se le ven las piernas. Ojo con 人 (persona): tiene la pierna larga al otro lado.", "mission": "m1.aeropuerto", "tags": ["bloque"], "skills": ["R"], "img": "ru" },
     { "id": "h.chukou", "type": "word", "zh": "出口", "py": "chū kǒu", "pyd": "chūkǒu", "es": "Salida", "note": "出 = salir, 口 = boca. Lo verás en todas partes.", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "confusables": ["h.rukou"], "task": "Ya tienes la maleta: sal del aeropuerto." },
     { "id": "h.rukou", "type": "word", "zh": "入口", "py": "rù kǒu", "pyd": "rùkǒu", "es": "Entrada", "note": "入 parece una persona que entra; 人 (persona) tiene la pierna larga al otro lado.", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "confusables": ["h.chukou"], "task": "Volvéis a entrar en la terminal." },
-    { "id": "h.cesuo", "type": "word", "zh": "厕所", "py": "cè suǒ", "pyd": "cèsuǒ", "es": "Baño / WC", "note": "Directo y entendido por todos. En carteles es más habitual 洗手间 o 卫生间.", "mission": "m1.aeropuerto", "tags": ["cartel", "urgente"], "sign": true, "task": "Necesitas un baño, y rápido.", "sign_avoid": ["h.nan", "h.nu"] },
     { "id": "b.shou", "type": "char", "zh": "手", "py": "shǒu", "pyd": "shǒu", "es": "mano", "note": "Una mano abierta bajo el grifo: los trazos horizontales son los dedos. Por eso los aseos son 洗手间, «la sala de lavarse las manos».", "mission": "m1.aeropuerto", "tags": ["bloque"], "skills": ["R"], "img": "shou" },
     { "id": "w.xishoujian", "type": "word", "zh": "洗手间", "py": "xǐ shǒu jiān", "pyd": "xǐshǒujiān", "es": "Aseos", "lit": "habitación para lavarse las manos", "note": "Más educado que 厕所; es lo que pone en aeropuertos y hoteles.", "mission": "m1.aeropuerto", "tags": ["cartel", "urgente"], "sign": true },
     { "id": "h.nan", "type": "char", "zh": "男", "py": "nán", "pyd": "nán", "es": "Hombres", "note": "Arriba un campo (田); abajo, fuerza (力): el campesino que empuja el arado. «El que pone la fuerza en el campo».", "mission": "m1.aeropuerto", "tags": ["cartel"], "sign": true, "skills": ["R"], "confusables": ["h.nu"], "img": "nan", "task": "Buscas el baño de hombres." },

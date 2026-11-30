@@ -25,6 +25,15 @@
       "gate": { "units_min_stability_days": 2 }
     },
     {
+      "id": "m0.avion",
+      "title_es": "En el avión",
+      "cando_es": "Encontrar el aseo, saber si está libre u ocupado y leer los números de tu fila",
+      "units": ["b.ren", "h.cesuo", "h0.youren", "h0.wuren"],
+      "exercises": ["carteles", "asientos"],
+      "boss": null,
+      "gate": { "units_min_stability_days": 2 }
+    },
+    {
       "id": "m0.reparacion",
       "title_es": "Cuando no entiendes nada",
       "cando_es": "Pedir que hablen despacio, que repitan o que te lo escriban",
@@ -87,7 +96,11 @@
     { "id": "w.zhege", "type": "word", "zh": "这个", "py": "zhè ge", "pyd": "zhège", "es": "este / esto", "note": "Tu mejor amigo: señalas y dices 这个.", "mission": "m0.numeros", "tags": ["basico", "compras"] },
     { "id": "c.wo-yao-zhege", "type": "pattern", "zh": "我要这个。", "py": "wǒ yào zhè ge", "pyd": "Wǒ yào zhège.", "es": "Quiero este", "note": "我要 + lo que sea. Sirve en tiendas, restaurantes y taquillas.", "mission": "m0.numeros", "tags": ["compras"], "parts": ["w.zhege"] },
     { "id": "c.bu-yao", "type": "chunk", "zh": "不要，谢谢。", "py": "bù yào xiè xie", "pyd": "Bú yào, xièxie.", "es": "No, gracias (no lo quiero)", "note": "Para vendedores insistentes y bolsas de plástico.", "mission": "m0.numeros", "tags": ["compras"], "parts": ["w.xiexie"] },
-    { "id": "c.duoshao-qian", "type": "chunk", "zh": "多少钱？", "py": "duō shao qián", "pyd": "Duōshao qián?", "es": "¿Cuánto cuesta?", "lit": "¿cuánto dinero?", "mission": "m0.numeros", "tags": ["compras", "dinero"] }
+    { "id": "c.duoshao-qian", "type": "chunk", "zh": "多少钱？", "py": "duō shao qián", "pyd": "Duōshao qián?", "es": "¿Cuánto cuesta?", "lit": "¿cuánto dinero?", "mission": "m0.numeros", "tags": ["compras", "dinero"] },
+    { "id": "b.ren", "type": "char", "zh": "人", "py": "rén", "pyd": "rén", "es": "persona", "note": "Las dos piernas de alguien que camina: la de atrás y la que da el paso.", "mission": "m0.avion", "tags": ["bloque"], "skills": ["R"], "img": "ren" },
+    { "id": "h.cesuo", "type": "word", "zh": "厕所", "py": "cè suǒ", "pyd": "cèsuǒ", "es": "Baño / WC", "note": "En aviones, trenes y estaciones verás 厕所 o 洗手间 («sala de lavarse las manos»).", "mission": "m0.avion", "tags": ["cartel", "urgente"], "sign": true, "task": "Llevas tres horas de vuelo: ¿dónde está el aseo?", "sign_avoid": ["h.nan", "h.nu"] },
+    { "id": "h0.youren", "type": "word", "zh": "有人", "py": "yǒu rén", "pyd": "yǒurén", "es": "Ocupado", "lit": "hay persona", "note": "有 = hay; 人 = persona: «hay alguien dentro». Es el cartel de la puerta del aseo.", "mission": "m0.avion", "tags": ["cartel"], "sign": true, "skills": ["R"], "task": "La puerta del aseo no se abre: ¿qué cartel dice que está ocupado?" },
+    { "id": "h0.wuren", "type": "word", "zh": "无人", "py": "wú rén", "pyd": "wúrén", "es": "Libre", "lit": "no hay persona", "note": "无 = no hay (como 没有): «no hay nadie». Cuando lo ves, puedes entrar.", "mission": "m0.avion", "tags": ["cartel"], "sign": true, "skills": ["R"], "task": "Quieres entrar al aseo: ¿qué cartel dice que está libre?" }
   ],
   "scenes": [
     {

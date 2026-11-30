@@ -240,7 +240,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-091.woff2) format('woff2');
-  unicode-range: U+4e03,U+4e45,U+4e5d,U+4ed8,U+4f11,U+505c,U+5356,U+554a,U+5757,U+5dee,U+65e9,U+665a,U+6728,U+6bdb,U+6cb9,U+725b,U+73ed,U+8d35,U+9000,U+9152,U+949f,U+94c1,U+94f6,U+9986;
+  unicode-range: U+4e03,U+4e45,U+4e5d,U+4ed8,U+4f11,U+505c,U+5356,U+554a,U+5757,U+5dee,U+5ea7,U+65e9,U+665a,U+6728,U+6bdb,U+6cb9,U+725b,U+73ed,U+8d35,U+9000,U+9152,U+949f,U+94c1,U+94f6,U+9986;
 }
 
 @font-face {

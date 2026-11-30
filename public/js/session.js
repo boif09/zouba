@@ -14,6 +14,7 @@ const RUN = {
   ...ex,
   monta: (root, unit, ctx) => games.monta(root, unit, ctx),
   parejas: (root, _subject, ctx, opts) => games.parejas(root, ctx, opts),
+  asientos: (root, _subject, ctx, opts) => games.asientos(root, ctx, opts),
   carteles: (root, targets, ctx, opts) => games.carteles(root, targets, ctx, opts),
 };
 
@@ -38,7 +39,9 @@ export function expand(plan, app) {
       const pairs = shuffle(sounds.minimal_pairs).slice(0, 3);
       const stage1 = [...app.states.keys()].some((k) => index.units.get(k.split('|')[0])?.stage >= 1);
       const roll = Math.random();
-      if (app.ctx?.isKnown && games.pairsPool(app.ctx).length >= 6 && roll < 0.45) rest.push(['parejas']);
+      const seatRows = app.ctx?.isKnown ? games.seatPool(app.ctx).length : 0;
+      if (app.ctx?.isKnown && games.pairsPool(app.ctx).length >= 6 && roll < 0.4) rest.push(['parejas']);
+      else if (seatRows >= 8 && roll < 0.6) rest.push(['asientos']);
       else if (stage1 && roll < 0.75) rest.push(['numbersStreet'], ['numbersStreet']);
       else for (const p of pairs) rest.push(['minimalPair', p]);
       continue;

@@ -119,3 +119,24 @@ export function layoutSigns(signs, { width = 360, top = 52, rowGap = 104, gap = 
   flush();
   return { signs: out, height: y - rowGap + 54 + 70 };
 }
+
+/**
+ * Filas del avión para «Busca tu asiento»: `shown` (las que se ven) y `targets` (las que hay que encontrar,
+ * la mitad de oído). Incluye números que se confunden (12 y 20, 13 y 31) para obligar a leer bien.
+ */
+export function seatRows({ rounds = 4, count = 6, max = 45, allow = () => true, rng = Math.random } = {}) {
+  // Solo filas que se pueden leer con lo aprendido (allow): así no se acierta por suerte.
+  const candidates = [];
+  for (let n = 1; n <= max; n++) if (allow(n)) candidates.push(n);
+  const shown = new Set();
+  const want = Math.min(count, candidates.length);
+  while (shown.size < want) {
+    const n = candidates[Math.floor(rng() * candidates.length)];
+    shown.add(n);
+    const swapped = n >= 10 && n % 10 ? (n % 10) * 10 + Math.floor(n / 10) : null; // 23 → 32
+    if (swapped && candidates.includes(swapped) && shown.size < want) shown.add(swapped);
+  }
+  const list = shuffle([...shown], rng);
+  const targets = list.slice(0, Math.min(rounds, list.length)).map((n, i) => ({ n, listen: i % 2 === 1 }));
+  return { shown: list, targets };
+}

@@ -88,13 +88,14 @@ test("build determinista, completo y sin restos", () => {
 
     // Ilustraciones: copiadas con hash, referenciadas desde la unidad, y piezas de las palabras.
     const st1 = JSON.parse(readFileSync(join(out, m.stages[1].file), "utf8"));
-    const ren = st1.units.find((x) => x.id === "b.ren");
+    const ren = [...st0.units, ...st1.units].find((x) => x.id === "b.ren"); // 人 se enseña ya en «En el avión» (etapa 0)
     assert.match(ren.img.draw, /^content\/img\/ren\.[0-9a-f]{8}\.webp$/);
     assert.match(ren.img.strokes, /^content\/img\/ren-trazos\.[0-9a-f]{8}\.webp$/);
     for (const p of Object.values(ren.img)) assert.ok(readdirSync(join(out, "img")).includes(p.slice("content/img/".length)), p);
     assert.deepEqual(st1.units.find((x) => x.id === "h.chukou").blocks, ["b.chu", "b.kou"]);
     assert.deepEqual(st1.units.find((x) => x.id === "b.xiu").blocks, ["b.ren", "b.mu"]);
-    assert.equal(st1.units.find((x) => x.id === "b.ren").blocks, undefined);
+    assert.equal(ren.blocks, undefined);
+    assert.deepEqual(st0.units.find((x) => x.id === "h0.youren").blocks, ["b.ren"], "有人 lleva la pieza 人");
 
     // Archivos antiguos con hash se eliminan al recompilar.
     writeFileSync(join(out, "etapa-0.deadbeef.json"), "{}");

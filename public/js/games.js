@@ -2,7 +2,8 @@
 // Cada uno pinta en `root` y devuelve una promesa con el resultado, igual que exercises.js.
 import { el, mount, pinyinNode, hanziFigure } from './ui.js';
 import { play } from './audio.js';
-import { montaPlan, pickDecoys, cartelesPlan, layoutSigns, shuffle, hanziOf } from '../../shared/games.js';
+import { montaPlan, pickDecoys, cartelesPlan, layoutSigns, shuffle, hanziOf, seatRows } from '../../shared/games.js';
+import { toHanzi } from '../../shared/numbers.js';
 
 const isReadOnly = (unit) => Boolean(unit.skills && !unit.skills.includes('L'));
 const buzz = (p) => { try { navigator.vibrate?.(p); } catch { /* sin vibración */ } };
@@ -257,6 +258,7 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
 const SIGN_COLORS = ['#12A6A8', '#4457C9', '#EF4B32', '#2F7D4F', '#C73A78', '#B87800'];
 // Escenario de cada misión (fondos de Nano Banana sin texto; los carteles se ponen encima).
 const SCENES = {
+  'm0.avion': { img: 'img/escena-avion.webp', title: 'Carteles del avión', label: 'Cabina del avión a Kunming' },
   'm1.aeropuerto': { img: 'img/escena-aeropuerto.webp', title: 'Carteles del aeropuerto', label: 'Vestíbulo del aeropuerto de Kunming' },
   'm1.didi': { img: 'img/escena-estacion.webp', title: 'Carteles de la estación', label: 'Vestíbulo de la estación de tren de Kunming Sur' },
   'm1.hotel': { img: 'img/escena-hotel.webp', title: 'Carteles del hotel', label: 'Recepción del hotel en Kunming' },
@@ -269,9 +271,9 @@ export function sceneFor(targets) {
   return { mission, ...(SCENES[mission] || SCENES['m1.aeropuerto']) };
 }
 // Cada misión es el repaso de un cartel: a la primera, «lo sabía»; con un fallo, «dudé»; con más, «no».
-export async function carteles(root, targets, ctx, { log = true, onScore = ctx.onScore } = {}) {
-  const units = ctx.index.units;
-  const sc = sceneFor(targets);
+export async function carteles(root, targets, ctx, { log = true, onScore = ctx.onScore, pool = null, title = null } = {}) {
+  const units = pool ? new Map(pool.map((u) => [u.id, u])) : ctx.index.units;
+  const sc = { ...sceneFor(targets), ...(title ? { title } : {}) };
   const { missions, signs } = cartelesPlan(targets, units, { known: ctx.isKnown || (() => true), prefer: (u) => u.mission === sc.mission, max: 6 });
   const { signs: placed, height } = layoutSigns(signs);
   const W = 360;
@@ -288,10 +290,13 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
     svgEl('image', { href: 'img/aloy-saluda.webp', x: -30, y: 0, width: 60, height: 79 }));
   const moveTo = (x, y) => { traveler.style.transform = `translate(${x}px, ${y}px)`; };
   const signEls = new Map();
+  // Si el fondo aún no existe (p. ej. el avión antes de generarlo), se queda el color liso en vez del icono roto.
+  const backdrop = svgEl('image', { href: sc.img, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMax slice' });
+  backdrop.addEventListener('error', () => backdrop.remove(), { once: true });
   const scene = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${sc.label} con carteles` },
     // Fondo de Nano Banana (sin texto: los carteles se ponen encima). Pegado abajo para que el suelo se vea siempre.
     svgEl('rect', { width: W, height: H, fill: '#EAF4F7' }),
-    svgEl('image', { href: sc.img, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMax slice' }),
+    backdrop,
     ...placed.map((p, i) => {
       const u = units.get(p.id);
       const g = svgEl('g', { class: 'sign', tabindex: '0', role: 'button', 'aria-label': `Cartel ${u.zh}` },
@@ -318,13 +323,18 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
     current = { target, wrong: 0 };
     ask.textContent = target.task;
     signEls.forEach((g) => g.classList.remove('ok'));
-    if (results.length) {
+    if (target.listen) {
+      // Misión de oído: no se ve el número, se oye (como cuando te lo dice la azafata).
+      toast.className = 'toast';
+      mount(toast, el('button', { class: 'play', onclick: () => play(target) }, '▶ Oír otra vez'), el('span', { class: 'muted small' }, 'Toca la fila que has oído.'));
+      setTimeout(() => play(target), 300);
+    } else if (results.length) {
       toast.className = 'toast';
       mount(toast, el('span', { class: 'muted small' }, '¿Dónde está?'));
     }
     current.done = new Promise((r) => (current.resolve = r));
     await current.done;
-    results.push({ skill: isReadOnly(target) ? 'R' : 'L', unitId: target.id, exercise: 'carteles', rating: log ? (current.wrong === 0 ? 3 : current.wrong === 1 ? 2 : 1) : null, detail: { wrong: current.wrong } });
+    results.push({ skill: isReadOnly(target) ? 'R' : 'L', unitId: target.id, exercise: 'carteles', rating: log && !pool ? (current.wrong === 0 ? 3 : current.wrong === 1 ? 2 : 1) : null, detail: { wrong: current.wrong } });
   }
   return results;
 
@@ -339,7 +349,8 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
       g.classList.add('no');
       buzz([30, 40, 30]);
       mount(toast, el('span', { class: 'zh medium', lang: 'zh-Hans' }, u.zh),
-        el('span', {}, pinyinNode(u.pyd || u.py, { py: u.py }), el('small', { class: 'muted' }, ` Ese es «${u.es}». Busca otro.`)));
+        el('span', {}, pinyinNode(u.pyd || u.py, { py: u.py }), el('small', { class: 'muted' }, ` Ese es «${u.es}». Busca otro.`)),
+        current.target.listen ? el('button', { class: 'play slow', onclick: () => play(current.target) }, '▶ Oír') : null);
       toast.className = 'toast bad';
       return;
     }
@@ -354,4 +365,33 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
       el('span', { style: 'flex:1' }, pinyinNode(u.pyd || u.py, { py: u.py }), el('small', { class: 'muted' }, ` ${u.es}`)), btn);
     done.then(() => current.resolve());
   }
+}
+
+// ── Busca tu asiento (etapa 0): filas del avión escritas en chino ─────────────
+// Practica los números leyendo (二十三) y oyendo («la azafata dice…»). No cuenta para los repasos.
+// Filas que se pueden escribir solo con los números que ya conocéis (一 二 三 … 十).
+export function seatPool(ctx, max = 45) {
+  const known = new Set([...ctx.index.units.values()]
+    .filter((u) => u.mission === 'm0.numeros' && hanziOf(u.zh).length === 1 && ctx.isKnown(u.id))
+    .map((u) => u.zh));
+  const rows = [];
+  for (let n = 1; n <= max; n++) if ([...toHanzi(n, 'number')].every((c) => known.has(c))) rows.push(n);
+  return rows;
+}
+
+export async function asientos(root, ctx, { onScore = ctx.onScore, rounds = 4 } = {}) {
+  const ok = new Set(seatPool(ctx));
+  const { shown, targets } = seatRows({ rounds, allow: (n) => ok.has(n) });
+  const row = (n, listen = false) => {
+    const zh = toHanzi(n, 'number');
+    return {
+      id: `fila-${n}`, zh, py: ctx.pinyinOf(zh), es: `fila ${n}`, mission: 'm0.avion', sign: true, audio: null, listen,
+      task: listen ? 'La azafata te dice tu fila. ¿Cuál es?' : `Tu tarjeta de embarque dice fila ${n}. ¿Dónde te sientas?`,
+    };
+  };
+  const pool = shown.map((n) => row(n));
+  const missions = targets.map((t) => ({ ...pool.find((p) => p.id === `fila-${t.n}`), listen: t.listen }));
+  // Las misiones de oído usan su propio objeto para que «▶ Oír» no muestre el número antes de tiempo.
+  missions.forEach((m) => { const i = pool.findIndex((p) => p.id === m.id); pool[i] = m; });
+  return carteles(root, missions, ctx, { log: false, onScore, pool, title: 'Busca tu asiento' });
 }

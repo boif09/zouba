@@ -213,7 +213,8 @@ async function updateTopStats() {
 const FREE_GAMES = [
   { id: 'monta', title: 'Monta el carácter', img: 'b.xiu', color: '--c:var(--berry);--cd:var(--berry-d)', items: () => [...app.content.index.units.values()].filter((u) => app.ctx.isKnown(u.id) && games.canMonta(u, app.ctx)), min: 1, lock: 'Se desbloquea al conocer palabras hechas de piezas, como 出口.' },
   { id: 'parejas', title: 'Contrarreloj de parejas', img: 'b.huo', color: '--c:var(--sun);--cd:var(--sun-d);color:#4A2E00', items: () => games.pairsPool(app.ctx), min: 6, lock: 'Se desbloquea al conocer 6 palabras o caracteres.' },
-  { id: 'carteles', title: 'Carteles de Kunming', img: 'b.men', color: '--c:var(--lake);--cd:var(--lake-d)', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 出口.' },
+  { id: 'carteles', title: 'Carteles', img: 'b.men', color: '--c:var(--lake);--cd:var(--lake-d)', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 有人.' },
+  { id: 'asientos', title: 'Busca tu asiento', glyph: '座', color: '--c:var(--indigo);--cd:var(--indigo-d)', items: () => games.seatPool(app.ctx), min: 4, lock: 'Se desbloquea al aprender los primeros números, incluido el 十 (diez).' },
 ];
 function gamesCard() {
   return el('div', { class: 'card' },
@@ -223,7 +224,7 @@ function gamesCard() {
       const open = g.items().length >= g.min;
       const pic = app.content.index.units.get(g.img);
       return el('button', { class: `game-link${open ? '' : ' locked'}`, style: g.color, disabled: !open, title: open ? g.title : g.lock, onclick: () => { app.pendingGame = g.id; location.hash = '#/juego'; } },
-        pic?.img ? hanziFigure(pic, { mini: true, strokes: 0.3, label: '' }) : null,
+        pic?.img ? hanziFigure(pic, { mini: true, strokes: 0.3, label: '' }) : g.glyph ? el('span', { class: 'game-glyph', 'aria-hidden': 'true' }, g.glyph) : null,
         el('span', {}, g.title, open ? null : el('small', {}, 'Por desbloquear')));
     })));
 }
@@ -245,6 +246,8 @@ async function freeGame() {
       if (location.hash !== '#/juego') return;
       ctx.onScore(r.detail.tries === 0);
     }
+  } else if (g.id === 'asientos') {
+    await games.asientos(stage, ctx, { onScore: ctx.onScore });
   } else if (g.id === 'parejas') {
     await games.parejas(stage, ctx, { seconds: 45, onScore: ctx.onScore });
   } else {

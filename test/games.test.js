@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { montaPlan, pickDecoys, cartelesPlan, layoutSigns, hanziOf, signsClash } from '../shared/games.js';
+import { montaPlan, pickDecoys, cartelesPlan, layoutSigns, hanziOf, signsClash, seatRows } from '../shared/games.js';
 
 const IMG = { draw: 'd', strokes: 's' };
 const unit = (id, zh, extra = {}) => [id, { id, zh, es: id, ...extra }];
@@ -72,4 +72,27 @@ test('cartelesPlan: el relleno prefiere carteles de la misma escena', () => {
   ]);
   const { signs } = cartelesPlan([m.get('h.c')], m, { max: 3, prefer: (u) => u.mission === 'hotel', rng: () => 0.5 });
   assert.deepEqual(signs.map((u) => u.id).sort(), ['h.c', 'h.d', 'h.e']);
+});
+
+test('seatRows: filas distintas, la mitad de oído y con números que se confunden', () => {
+  let seed = 7;
+  const rng = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const { shown, targets } = seatRows({ rounds: 4, count: 6, max: 45, rng });
+  assert.equal(shown.length, 6);
+  assert.equal(new Set(shown).size, 6);
+  assert.ok(shown.every((n) => n >= 1 && n <= 45));
+  assert.equal(targets.length, 4);
+  assert.ok(targets.every((t) => shown.includes(t.n)));
+  assert.deepEqual(targets.map((t) => t.listen), [false, true, false, true]);
+});
+
+test('seatRows: con allow solo salen filas que se pueden leer', () => {
+  const readable = new Set([1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33]); // 一 二 三 十
+  for (let i = 0; i < 20; i++) {
+    const { shown, targets } = seatRows({ allow: (n) => readable.has(n) });
+    assert.ok(shown.every((n) => readable.has(n)), String(shown));
+    assert.ok(targets.every((t) => readable.has(t.n)));
+  }
+  const few = seatRows({ count: 6, allow: (n) => n <= 3 });
+  assert.deepEqual([...few.shown].sort(), [1, 2, 3], 'con pocas filas posibles no se cuelga');
 });
