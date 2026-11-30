@@ -1,7 +1,7 @@
 // Arranque y pantallas de Zǒu ba.
 import { api, SessionExpiredError, OfflineError } from './api.js';
-import { el, mount, pinyinNode, showBanner } from './ui.js';
-import { loadContent, stageAudioPaths } from './content.js';
+import { el, mount, pinyinNode, showBanner, hanziFigure, shuffle } from './ui.js';
+import { loadContent, stageMediaPaths } from './content.js';
 import { play, stopAudio } from './audio.js';
 import { kvGet, kvSet, loadStates } from './store/idb.js';
 import { configureSync, flush, pull, onSyncChange, syncStatus } from './store/sync.js';
@@ -89,11 +89,11 @@ async function refreshFromStore() {
 }
 
 // ── Router ────────────────────────────────────────────────────────────────
-const routes = { '#/': home, '#/sesion': session, '#/mapa': map, '#/guia': guide, '#/ajustes': settings };
+const routes = { '#/': home, '#/sesion': session, '#/mapa': map, '#/guia': guide, '#/cajon': drawer, '#/ajustes': settings };
 function route() {
   stopAudio();
   const hash = location.hash || '#/';
-  const tab = { '#/': 'home', '#/sesion': 'home', '#/mapa': 'map', '#/guia': 'guide', '#/ajustes': 'settings' }[hash];
+  const tab = { '#/': 'home', '#/sesion': 'home', '#/mapa': 'map', '#/guia': 'guide', '#/cajon': 'drawer', '#/ajustes': 'settings' }[hash];
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   (routes[hash] || home)();
   view.focus({ preventScroll: true });
@@ -186,6 +186,78 @@ function guide() {
   render();
 }
 
+// ── Cajón de los hanzi: los caracteres ilustrados, fuera de la sesión (docs/design/07 §3) ──
+// Nada de lo que se hace aquí cuenta para la programación de repasos.
+function drawer() {
+  const all = [...app.content.index.units.values()].filter((u) => u.img);
+  const known = all.filter((u) => isIntroduced(app.states, u.id));
+  const grid = el('div', { class: 'hanzi-grid' }, all.map((u) => (isIntroduced(app.states, u.id)
+    ? el('button', { class: 'hanzi-tile', 'aria-label': `${u.zh}, ${u.es}`, onclick: () => drawerCard(u) },
+      hanziFigure(u, { draw: 0, strokes: 1, label: u.zh }), pinyinNode(u.pyd || u.py))
+    : el('div', { class: 'hanzi-tile locked', 'aria-label': 'Carácter por descubrir' }, el('div', { class: 'lock' }, '?'), el('span', { class: 'small' }, 'por descubrir')))));
+  mount(view,
+    el('h1', {}, 'El cajón de los hanzi'),
+    el('p', { class: 'muted small' }, known.length
+      ? `Conoces ${known.length} de ${all.length} caracteres. Toca uno para verlo por dentro.`
+      : 'Aquí irán apareciendo los caracteres que conozcas en las sesiones, con su dibujo.'),
+    known.length ? el('button', { class: 'btn primary block', onclick: () => freeReview(known) }, 'Repaso libre') : null,
+    el('p'),
+    grid);
+}
+
+// Ficha de un carácter: dibujo con los trazos, sonido, historia y en qué palabras aparece.
+function drawerCard(unit) {
+  let inside = false;
+  const figure = hanziFigure(unit, { label: `Dibujo del carácter ${unit.zh}` });
+  const toggle = el('button', { class: 'btn ghost', 'aria-pressed': 'false', onclick: () => {
+    inside = !inside;
+    figure.set(inside ? 0.45 : 1, inside ? 0.9 : 0);
+    toggle.setAttribute('aria-pressed', String(inside));
+    toggle.textContent = inside ? 'Ocultar el carácter' : 'Ver el carácter dentro';
+  } }, 'Ver el carácter dentro');
+  const words = [...app.content.index.units.values()].filter((u) => (u.blocks || []).includes(unit.id));
+  mount(view,
+    el('button', { class: 'btn ghost', onclick: drawer }, '← El cajón'),
+    el('div', { class: 'card stack' },
+      figure,
+      el('div', { class: 'row', style: 'justify-content:center' }, toggle, el('button', { class: 'play slow', 'aria-label': 'Escuchar', onclick: () => play(unit) }, '▶')),
+      el('div', { class: 'row', style: 'justify-content:center; gap:14px' }, el('span', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py), el('strong', {}, unit.es)),
+      unit.note ? el('p', { class: 'note' }, unit.note) : null,
+      words.length ? el('div', { class: 'stack' }, el('p', { class: 'muted small' }, 'Aparece en'),
+        el('div', { class: 'appears' }, words.map((w) => (isIntroduced(app.states, w.id)
+          ? el('span', {}, el('span', { class: 'zh small' }, w.zh.replace(/[。！？，]/g, '')), ` ${w.es}`)
+          : el('span', { class: 'unknown' }, el('span', { class: 'zh small' }, w.zh.replace(/[。！？，]/g, '')), ' · aún no'))))) : null));
+  play(unit);
+}
+
+// Repaso libre: el carácter solo → piensas → das la vuelta (significado, sonido y el dibujo).
+function freeReview(known) {
+  const deck = shuffle(known);
+  let i = 0;
+  const show = () => {
+    const unit = deck[i];
+    const figure = hanziFigure(unit, { draw: 0, strokes: 1 });
+    const back = el('div', { class: 'stack' });
+    const flip = el('button', { class: 'btn primary block', onclick: () => {
+      flip.remove();
+      figure.set(1, 0.35);
+      play(unit);
+      mount(back,
+        el('div', { class: 'row', style: 'justify-content:center; gap:14px' }, pinyinNode(unit.pyd || unit.py), el('strong', {}, unit.es)),
+        unit.note ? el('p', { class: 'note' }, unit.note) : null,
+        el('div', { class: 'row between' },
+          el('button', { class: 'btn ghost', onclick: drawer }, 'Terminar'),
+          i + 1 < deck.length ? el('button', { class: 'btn primary', onclick: () => { i += 1; show(); } }, 'Siguiente') : el('span', { class: 'muted small' }, '¡Los has visto todos!')));
+    } }, 'Dar la vuelta');
+    mount(view,
+      el('p', { class: 'muted small' }, `Repaso libre · ${i + 1} de ${deck.length} · no cuenta para tus repasos`),
+      el('p', { class: 'prompt' }, '¿Qué significa? ¿Cómo suena?'),
+      figure, flip, back);
+    setTimeout(() => flip.focus(), 50);
+  };
+  show();
+}
+
 function showLocal(unit) {
   const overlay = el('div', { class: 'show-local', role: 'dialog', 'aria-label': 'Enseñar a un local' },
     el('div', { class: 'stack' }, el('div', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py),
@@ -218,12 +290,12 @@ function settings() {
     }
   };
   const download = async () => {
-    status.textContent = 'Descargando audios…';
+    status.textContent = 'Descargando audios y dibujos…';
     const cache = await caches.open('zouba-media');
     let ok = 0;
     let total = 0;
     for (const stage of app.content.stages) {
-      for (const path of stageAudioPaths(stage)) {
+      for (const path of stageMediaPaths(stage)) {
         total += 1;
         try {
           if (!(await cache.match(path))) {
@@ -233,18 +305,18 @@ function settings() {
           }
           ok += 1;
         } catch { /* sin conexión o audio aún no generado */ }
-        if (total % 20 === 0) status.textContent = `Descargando audios… ${ok}/${total}`;
+        if (total % 20 === 0) status.textContent = `Descargando audios y dibujos… ${ok}/${total}`;
       }
     }
-    status.textContent = `Audios disponibles sin conexión: ${ok} de ${total}. Lo que falte usará la voz del móvil.`;
+    status.textContent = `Audios y dibujos disponibles sin conexión: ${ok} de ${total}. Los audios que falten usarán la voz del móvil.`;
   };
   mount(view,
     el('h1', {}, 'Ajustes'),
     el('div', { class: 'card stack' }, minutes, weekGoal, defaultMode, theme,
       el('button', { class: 'btn primary', onclick: save }, 'Guardar'), status),
     el('div', { class: 'card stack' }, el('h2', {}, 'Sin conexión'),
-      el('p', { class: 'muted small' }, 'Descarga los audios de todas las etapas para usar la app en el avión o sin datos.'),
-      el('button', { class: 'btn', onclick: download }, 'Descargar audios')),
+      el('p', { class: 'muted small' }, 'Descarga los audios y los dibujos de todas las etapas para usar la app en el avión o sin datos.'),
+      el('button', { class: 'btn', onclick: download }, 'Descargar audios y dibujos')),
     el('div', { class: 'card stack' }, el('h2', {}, 'Tus datos'),
       el('p', { class: 'muted small' }, `Usuario: ${app.user}. Respuestas pendientes de guardar: ${syncStatus.pending}.`),
       el('a', { class: 'btn', href: 'api/export', download: `zouba-${app.user}.json` }, 'Exportar mi progreso')));

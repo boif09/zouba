@@ -35,11 +35,11 @@ export async function loadContent() {
   return loaded;
 }
 
-// Todas las rutas de audio de una etapa (para descargarla y usarla sin conexión).
-export function stageAudioPaths(stage) {
+// Todas las rutas de audio y de ilustraciones de una etapa (para descargarla y usarla sin conexión).
+export function stageMediaPaths(stage) {
   const paths = new Set();
   const add = (a) => a && Object.values(a).forEach((p) => p && paths.add(p));
-  for (const u of stage.units) add(u.audio);
+  for (const u of stage.units) { add(u.audio); add(u.img); }
   for (const sc of stage.scenes || []) for (const l of sc.lines) add(l.audio);
   for (const d of stage.dialogues || []) for (const n of Object.values(d.nodes)) { add(n.say?.audio); add(n.fallback?.audio); }
   return [...paths];

@@ -64,6 +64,7 @@ button { font: inherit; color: inherit; }
 .brand { text-decoration: none; color: var(--ink); display: flex; align-items: baseline; gap: 6px; }
 .brand-zh { font-family: var(--font-zh); font-weight: 700; color: var(--accent); font-size: 1.3rem; }
 .brand-py { font-size: .9rem; color: var(--muted); }
+@media (max-width: 400px) { .brand-py { display: none; } }
 .tabs { display: flex; gap: 4px; }
 .tabs a {
   text-decoration: none; color: var(--muted); padding: 8px 10px; border-radius: 999px; min-height: 40px;
@@ -188,5 +189,31 @@ input[type="text"], input[type="time"], select {
   padding: 24px; text-align: center;
 }
 .show-local .zh { font-size: clamp(3rem, 16vw, 6rem); }
+
+/* Ilustraciones de caracteres: siempre sobre papel crema (los trazos son negros, también en modo oscuro) */
+.hanzi-fig {
+  position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 4px auto 8px;
+  border-radius: var(--r-m); overflow: hidden; background: #F3ECDC; box-shadow: inset 0 0 0 1px #E4D6BA;
+}
+.hanzi-fig img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .5s ease; }
+.hanzi-fig.mini { width: 56px; margin: 0; border-radius: 10px; }
+.blocks { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.blocks > span:first-child { flex-basis: 100%; }
+.piece { display: grid; grid-template-columns: 56px auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.piece .hanzi-fig { grid-row: span 2; }
+
+/* Cajón de los hanzi */
+.hanzi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.hanzi-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 10px; min-height: 48px;
+  border-radius: var(--r-s); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
+  color: var(--ink); font: inherit; cursor: pointer;
+}
+.hanzi-tile .hanzi-fig { width: 100%; margin: 0; border-radius: 10px; }
+.hanzi-tile.locked { cursor: default; box-shadow: none; background: transparent; border-style: dashed; color: var(--muted); }
+.hanzi-tile .lock { width: 100%; aspect-ratio: 1; display: grid; place-items: center; font-size: 1.6rem; border-radius: 10px; background: var(--paper); }
+.appears { display: flex; flex-wrap: wrap; gap: 6px; }
+.appears > span { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: .9rem; }
+.appears > span.unknown { border-style: dashed; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

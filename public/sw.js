@@ -3,7 +3,7 @@
 // - /api NUNCA se cachea: el estado offline vive en IndexedDB.
 // - Nunca se cachean respuestas redirigidas (login de Authelia).
 // - /?reauth=… y /login van siempre a red para que Authelia pueda mostrar su login.
-const VERSION = 'zouba-v2';
+const VERSION = 'zouba-v3';
 const SHELL = [
   './', 'index.html', 'styles.css', 'theme.js', 'manifest.webmanifest', 'icon.svg',
   'js/app.js', 'js/api.js', 'js/ui.js', 'js/content.js', 'js/session.js', 'js/audio.js', 'js/exercises.js',
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   if (path.startsWith('/api/')) return;                                   // nunca cache
   if (url.searchParams.has('reauth') || path === '/login') return;        // login de Authelia: red directa
 
-  if (path.startsWith('/media/') || /\/content\/.+\.[0-9a-f]{8}\.json$/.test(path)) {
+  if (path.startsWith('/media/') || /\/content\/.+\.[0-9a-f]{8}\.(json|webp)$/.test(path)) {
     event.respondWith(cacheFirst(req, MEDIA_CACHE));
     return;
   }

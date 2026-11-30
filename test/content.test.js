@@ -76,12 +76,33 @@ test("build determinista, completo y sin restos", () => {
     assert.ok(list.some((j) => j.file === u.audio.slow && j.speed === 0.8));
     assert.equal(new Set(list.map((j) => j.file)).size, list.length);
 
+    // Ilustraciones: copiadas con hash, referenciadas desde la unidad, y piezas de las palabras.
+    const st1 = JSON.parse(readFileSync(join(out, m.stages[1].file), "utf8"));
+    const ren = st1.units.find((x) => x.id === "b.ren");
+    assert.match(ren.img.draw, /^content\/img\/ren\.[0-9a-f]{8}\.webp$/);
+    assert.match(ren.img.strokes, /^content\/img\/ren-trazos\.[0-9a-f]{8}\.webp$/);
+    for (const p of Object.values(ren.img)) assert.ok(readdirSync(join(out, "img")).includes(p.slice("content/img/".length)), p);
+    assert.deepEqual(st1.units.find((x) => x.id === "h.chukou").blocks, ["b.chu", "b.kou"]);
+    assert.deepEqual(st1.units.find((x) => x.id === "b.xiu").blocks, ["b.ren", "b.mu"]);
+    assert.equal(st1.units.find((x) => x.id === "b.ren").blocks, undefined);
+
     // Archivos antiguos con hash se eliminan al recompilar.
     writeFileSync(join(out, "etapa-0.deadbeef.json"), "{}");
     writeFileSync(join(out, "lexicon.00000000.json"), "{}");
+    writeFileSync(join(out, "img", "ren.deadbeef.webp"), "x");
     buildContent({ srcDir, outDir: out, jobsPath: jobs });
     const left = readdirSync(out);
     assert.ok(!left.includes("etapa-0.deadbeef.json") && !left.includes("lexicon.00000000.json"));
+    assert.ok(!readdirSync(join(out, "img")).includes("ren.deadbeef.webp"));
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("el build falla si falta una ilustración", () => {
+  const out = tmp();
+  try {
+    assert.throws(() => buildContent({ srcDir, outDir: out, jobsPath: join(out, "j.json"), imgDir: join(out, "vacio") }), /Faltan \d+ imágenes/);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

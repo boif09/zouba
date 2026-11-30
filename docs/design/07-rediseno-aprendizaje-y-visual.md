@@ -119,7 +119,25 @@ Las fases 1 y 2 no dependen de las imágenes, así que se pueden hacer mientras 
 
 ## 7. Decisiones
 
-1. **Dirección visual** A, B o C: pendiente, se decide viendo la maqueta.
+1. **Dirección visual: A, tinta y acuarela** (decidido el 30-11-2026 tras probar Nano Banana).
+   - **El dibujo se construye sobre el carácter real.** `tools/img/plantilla.py` genera la plantilla (`content/img/plantillas/<id>.png`), Nano Banana la ilustra sin mover los trazos (`docs/design/prompts-nano-banana-hanzi.md`) y el resultado va a `content/img/hanzi/<id>.webp`.
+   - **La app desvanece el dibujo** superponiendo `<id>-trazos.png`, con la misma geometría: dibujo entero el día 0, carácter con sombra del dibujo en el eco, solo el carácter el día 1.
+   - **Personaje recurrente:** el viajero de la mochila roja.
+   - **Prueba con 人, 木 y 休:** los trazos coinciden con la plantilla; en 人 hay una desviación mínima.
+   - **Etapa 1 completa (19 caracteres) e integrada en la app.** Pipeline de cada imagen:
+     1. El original de Nano Banana va a `content/img/hanzi/originales/<id>.webp`.
+     2. `python tools/img/alinear.py <id>` lo encaja con la plantilla y deja `content/img/hanzi/<id>.webp`. Si las proporciones no cuadran, hay que retocarlo a mano: 男 se estiró un 24 % en horizontal.
+     3. `python tools/img/exportar.py <id>` genera las versiones de 640 px que usa la app en `content/img/app/`.
+     4. `npm run content:build` las copia con hash a `public/content/img/`.
+   - **En el contenido,** una unidad con `"img": "<id>"` usa la ilustración:
+     - Los caracteres sueltos son unidades `b.*` (`type: char`, solo lectura R) y van en la lista de su misión, justo antes de la primera palabra que los usa.
+     - El build añade `blocks` a cada palabra con las unidades ilustradas que contiene (出口 → 出 + 口). También se pueden declarar a mano: 休 = 人 + 木.
+   - **En la app:**
+     - **Encuentro:** dibujo entero y el botón «Ver el carácter dentro».
+     - **Eco:** el carácter con el dibujo como sombra.
+     - **Día 1 y repasos:** solo el carácter; la pista devuelve el dibujo.
+     - **Palabras:** muestran «Se forma con» y sus piezas.
+     - **Cajón:** la pestaña «Cajón» reúne los caracteres conocidos, cada uno con su ficha y las palabras donde aparece, y tiene un repaso libre que no toca FSRS.
 2. **Hanzi frente a voz: 50/50** (decidido el 30-11-2026). Dentro de la parte de voz, **al principio pesa más escuchar que decir**, pero sin descuidar la pronunciación:
    - En las etapas 0–1, los ejercicios de oído (Oído fino, escuchar y entender, tonos) son ~2/3 de la parte de voz. *Dilo tú* entra más tarde y con menos frecuencia.
    - Para pronunciar bien desde el principio:

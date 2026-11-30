@@ -280,6 +280,8 @@ export function validate(content) {
       if (u.type && !TYPES.has(u.type)) err(`${w}: type «${u.type}» no válido`);
       checkPy(w, u.zh, u.py, { pyd: u.pyd });
       for (const p of u.parts ?? []) if (!unitIds.has(p)) err(`${w}: parts → ${p} no existe`);
+      for (const b of u.blocks ?? []) if (!unitIds.get(b)?.unit.img) err(`${w}: blocks → ${b} no existe o no tiene img`);
+      if (u.img != null && (typeof u.img !== "string" || !/^[a-z]+$/.test(u.img))) err(`${w}: img «${u.img}» no válido (nombre en content/img/app)`);
       for (const p of u.confusables ?? []) if (!unitIds.has(p) && !mpIds.has(p) && p.includes(".")) err(`${w}: confusable ${p} no existe`);
       for (const [k, v] of Object.entries(u.slots ?? {})) {
         if (!u.zh.includes(k)) err(`${w}: slot «${k}» no es subcadena de zh «${u.zh}»`);

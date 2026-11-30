@@ -22,6 +22,21 @@ export function mount(root, ...children) {
   root.replaceChildren(...children.flat().filter(Boolean));
 }
 
+// Ilustración de un carácter: el dibujo de Nano Banana con los trazos exactos encima, en la misma
+// geometría (tools/img). `draw` y `strokes` son opacidades 0..1; `fig.set(draw, strokes)` las cambia
+// con transición. Día 0: dibujo entero · eco: sombra del dibujo · día 1: solo el carácter.
+export function hanziFigure(unit, { draw = 1, strokes = 0, mini = false, label } = {}) {
+  const drawImg = el('img', { src: unit.img.draw, alt: '', decoding: 'async', class: 'fig-draw' });
+  const strokesImg = el('img', { src: unit.img.strokes, alt: '', decoding: 'async', class: 'fig-strokes' });
+  const fig = el('div', { class: `hanzi-fig${mini ? ' mini' : ''}`, role: 'img', 'aria-label': label ?? `Carácter ${unit.zh}` }, drawImg, strokesImg);
+  fig.set = (d, s) => {
+    drawImg.style.opacity = String(d);
+    strokesImg.style.opacity = String(s);
+  };
+  fig.set(draw, strokes);
+  return fig;
+}
+
 // Pinyin coloreado por tono (opcional, ayuda visual).
 export function pinyinNode(pyd, { color = true } = {}) {
   const span = el('span', { class: 'py' });

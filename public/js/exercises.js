@@ -1,7 +1,7 @@
 // Ejercicios del MVP (docs/design/03-cliente-pwa.md §2–3 y 06 §2).
 // Cada ejercicio pinta en `root` y devuelve una promesa con
 // { skill, unitId, exercise, rating 1..4 | null, silent, detail } (rating null = no se registra).
-import { el, mount, pinyinNode, shuffle, wait } from './ui.js';
+import { el, mount, pinyinNode, shuffle, wait, hanziFigure } from './ui.js';
 import { play, listen, canListen } from './audio.js';
 import { compareSyllables } from '../../shared/pinyin.js';
 import { toHanzi } from '../../shared/numbers.js';
@@ -74,17 +74,43 @@ function distractors(unit, ctx, n = 3) {
 
 const isReadOnly = (unit) => Boolean(unit.skills && !unit.skills.includes('L'));
 
+// Piezas ilustradas de una palabra (出口 → 出 + 口). Con `meanings` se ve qué significa cada una.
+function blocksRow(unit, ctx, { meanings = true } = {}) {
+  const blocks = (unit.blocks || []).map((id) => ctx.index.units.get(id)).filter((b) => b?.img);
+  if (!blocks.length) return null;
+  return el('div', { class: 'blocks' },
+    el('span', { class: 'muted small' }, 'Se forma con'),
+    blocks.map((b) => el('div', { class: 'piece' },
+      hanziFigure(b, { mini: true, strokes: 0.35, label: `${b.zh}, ${b.es}` }),
+      el('span', { class: 'zh small' }, b.zh),
+      meanings ? el('span', { class: 'small' }, b.es) : null)));
+}
+
 // ── Encuentro (día 0): escuchar primero, luego ver. No hay pregunta (docs/design/07 §2) ──────
 export async function intro(root, unit, ctx, { again = false } = {}) {
   const scene = ctx.sceneFor(unit.id);
   const note = unit.note ? el('p', { class: 'note' }, unit.note) : null;
   const lit = unit.lit ? el('p', { class: 'muted small' }, `Literalmente: “${unit.lit}”`) : null;
   const { btn, done } = nextButton('Entendido');
+  let figure = null;
+  let toggle = null;
+  if (unit.img) {
+    // El dibujo entero; «ver el carácter dentro» superpone los trazos exactos.
+    let inside = false;
+    figure = hanziFigure(unit, { label: `Dibujo del carácter ${unit.zh}` });
+    toggle = el('button', { class: 'btn ghost', 'aria-pressed': 'false', onclick: () => {
+      inside = !inside;
+      figure.set(inside ? 0.45 : 1, inside ? 0.9 : 0);
+      toggle.setAttribute('aria-pressed', String(inside));
+      toggle.textContent = inside ? 'Ocultar el carácter' : 'Ver el carácter dentro';
+    } }, 'Ver el carácter dentro');
+  }
   mount(root,
     el('p', { class: 'muted small' }, again ? 'Otra vez, con calma' : 'Nuevo'),
     scene ? el('p', { class: 'muted small' }, scene.setting_es) : null,
+    figure, toggle ? el('div', { class: 'row', style: 'justify-content:center' }, toggle) : null,
     playButtons(unit, { autoplay: ctx.mode !== 'sin-audio' }),
-    phraseBlock(unit), lit, note,
+    phraseBlock(unit), blocksRow(unit, ctx), lit, note,
     ctx.mode === 'voz' ? el('p', { class: 'muted small' }, 'Escúchalo y repítelo en voz alta, como un eco.') : null,
     el('p', { class: 'muted small' }, 'Te lo preguntaré dentro de un rato y otra vez mañana.'),
     btn);
@@ -98,23 +124,31 @@ export async function intro(root, unit, ctx, { again = false } = {}) {
 export async function recall(root, unit, ctx, { echo = false, first = false } = {}) {
   const readOnly = isReadOnly(unit);
   const audioOk = ctx.mode !== 'sin-audio' && !readOnly;
-  const hintText = unit.note || (unit.lit ? `Literalmente: “${unit.lit}”` : null);
+  // Con ilustración: en el eco el dibujo es una sombra detrás del carácter; después, solo el carácter.
+  // La pista devuelve el dibujo. Sin ilustración: la nota, o las piezas ilustradas de la palabra.
+  const figure = unit.img ? hanziFigure(unit, { draw: echo ? 0.18 : 0, strokes: 1 }) : null;
+  const hintContent = figure ? null
+    : unit.note ? el('p', { class: 'note' }, unit.note)
+      : unit.lit ? el('p', { class: 'note' }, `Literalmente: “${unit.lit}”`)
+        : blocksRow(unit, ctx, { meanings: false });
+  const canHint = Boolean(figure ? !echo : hintContent);
   const start = performance.now();
   let hinted = false;
   let reveal;
   const revealed = new Promise((r) => (reveal = r));
   const hintBox = el('div');
-  const hintBtn = hintText ? el('button', { class: 'btn ghost', onclick: () => {
+  const hintBtn = canHint ? el('button', { class: 'btn ghost', onclick: () => {
     hinted = true;
     hintBtn.remove();
-    mount(hintBox, el('p', { class: 'note' }, hintText));
-  } }, 'Pista (cuenta como «dudé»)') : null;
+    if (figure) figure.set(0.85, 0.5);
+    else mount(hintBox, hintContent);
+  } }, figure ? 'Pista: ver el dibujo (cuenta como «dudé»)' : 'Pista (cuenta como «dudé»)') : null;
   const showBtn = el('button', { class: 'btn primary block', onclick: () => reveal() }, 'Ver la respuesta');
   setTimeout(() => showBtn.focus(), 50);
   mount(root,
     el('p', { class: 'muted small' }, first ? '¿Te acuerdas de ayer?' : echo ? 'Lo has visto hace un momento' : 'Repaso'),
     el('p', { class: 'prompt' }, '¿Qué significa? Dilo o piénsalo antes de mirar.'),
-    el('div', { class: 'zh' }, unit.zh),
+    figure || el('div', { class: 'zh' }, unit.zh),
     audioOk ? playButtons(unit, { autoplay: true }) : null,
     hintBox,
     el('div', { class: 'stack' }, showBtn, hintBtn));
@@ -122,11 +156,14 @@ export async function recall(root, unit, ctx, { echo = false, first = false } = 
   const ms = performance.now() - start;
   showBtn.remove();
   hintBtn?.remove();
-  if (audioOk) play(unit);
+  figure?.set(1, 0.35);
+  // Tras responder se oye siempre (también en lo que solo se lee): el sonido va unido al carácter.
+  if (ctx.mode !== 'sin-audio') play(unit);
   let pick;
   const picked = new Promise((r) => (pick = r));
   const grade = (label, rating, cls = '') => el('button', { class: `btn ${cls}`, onclick: () => pick(rating) }, label);
-  root.append(el('div', { class: 'feedback good' }, phraseBlock(unit), unit.note && !hinted ? el('p', { class: 'note' }, unit.note) : null));
+  const showNote = unit.note && !(hinted && !figure); // si la pista ya era la nota, no se repite
+  root.append(el('div', { class: 'feedback good' }, phraseBlock(unit), blocksRow(unit, ctx), showNote ? el('p', { class: 'note' }, unit.note) : null));
   root.append(
     el('p', { class: 'small muted' }, hinted ? '¿Cómo te ha ido? Con pista, como mucho cuenta «dudé».' : '¿Cómo te ha ido?'),
     el('div', { class: 'row' }, grade('No me salía', 1), grade('Dudé', 2), grade('Lo sabía', 3, 'primary')));
