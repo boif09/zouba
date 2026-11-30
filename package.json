@@ -16,6 +16,10 @@
     "vendor": "node --no-warnings tools/vendor.js"
   },
   "devDependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/noto-serif": "^5.3.0",
+    "@fontsource/noto-serif-sc": "^5.3.1",
+    "@fontsource/nunito-sans": "^5.3.0",
     "ts-fsrs": "6.0.1"
   }
 }

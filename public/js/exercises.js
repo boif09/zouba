@@ -18,17 +18,21 @@ function rate({ correct, ms, hinted = false, retried = false, production = false
 }
 
 function playButtons(item, { autoplay = false } = {}) {
-  const normal = el('button', { class: 'play', 'aria-label': 'Escuchar', onclick: () => play(item) }, '▶');
-  const slow = item.audio?.slow || true ? el('button', { class: 'play slow', 'aria-label': 'Escuchar despacio', onclick: () => play(item, { slow: true }) }, '🐢') : null;
+  const normal = el('button', { class: 'play', 'aria-label': 'Escuchar', onclick: () => play(item) }, '▶ Oír');
+  const slow = el('button', { class: 'play slow', 'aria-label': 'Escuchar despacio', onclick: () => play(item, { slow: true }) }, 'Lento');
   if (autoplay) setTimeout(() => play(item), 250);
-  return el('div', { class: 'row' }, normal, slow);
+  return el('div', { class: 'audio' }, normal, slow);
 }
 
-function phraseBlock(unit, { showEs = true } = {}) {
-  return el('div', { class: 'stack' },
-    el('div', { class: 'zh' }, unit.zh),
-    pinyinNode(unit.pyd || unit.py),
-    showEs ? el('div', { class: 'es' }, unit.es) : null);
+// Palabra: el carácter manda. Si es corta (hasta 3 hanzi), pinyin y significado van a su lado.
+function phraseBlock(unit, { showEs = true, extra = null } = {}) {
+  const short = [...clean(unit.zh)].length <= 3;
+  return el('div', { class: `word${short ? ' side' : ''}` },
+    el('div', { class: 'zh', lang: 'zh-Hans' }, unit.zh),
+    el('div', { class: 'word-meta' },
+      pinyinNode(unit.pyd || unit.py, { py: unit.py }),
+      showEs ? el('div', { class: 'es' }, unit.es) : null,
+      extra));
 }
 
 function feedback(root, good, ...content) {
@@ -106,11 +110,10 @@ export async function intro(root, unit, ctx, { again = false } = {}) {
     } }, 'Ver el carácter dentro');
   }
   mount(root,
-    el('p', { class: 'muted small' }, again ? 'Otra vez, con calma' : 'Nuevo'),
+    el('p', { class: 'kicker' }, again ? 'Otra vez, con calma' : 'Nuevo · hoy lo conoces'),
     scene ? el('p', { class: 'muted small' }, scene.setting_es) : null,
     figure, toggle ? el('div', { class: 'row', style: 'justify-content:center' }, toggle) : null,
-    playButtons(unit, { autoplay: ctx.mode !== 'sin-audio' }),
-    phraseBlock(unit), blocksRow(unit, ctx), lit, note,
+    phraseBlock(unit, { extra: playButtons(unit, { autoplay: ctx.mode !== 'sin-audio' }) }), blocksRow(unit, ctx), lit, note,
     ctx.mode === 'voz' ? el('p', { class: 'muted small' }, 'Escúchalo y repítelo en voz alta, como un eco.') : null,
     el('p', { class: 'muted small' }, 'Te lo preguntaré dentro de un rato y otra vez mañana.'),
     btn);
@@ -137,18 +140,18 @@ export async function recall(root, unit, ctx, { echo = false, first = false } = 
   let reveal;
   const revealed = new Promise((r) => (reveal = r));
   const hintBox = el('div');
-  const hintBtn = canHint ? el('button', { class: 'btn ghost', onclick: () => {
+  const hintBtn = canHint ? el('button', { class: 'btn hint block', onclick: () => {
     hinted = true;
     hintBtn.remove();
     if (figure) figure.set(0.85, 0.5);
     else mount(hintBox, hintContent);
   } }, figure ? 'Pista: ver el dibujo (cuenta como «dudé»)' : 'Pista (cuenta como «dudé»)') : null;
-  const showBtn = el('button', { class: 'btn primary block', onclick: () => reveal() }, 'Ver la respuesta');
+  const showBtn = el('button', { class: 'btn dark block', onclick: () => reveal() }, 'Ver la respuesta');
   setTimeout(() => showBtn.focus(), 50);
   mount(root,
-    el('p', { class: 'muted small' }, first ? '¿Te acuerdas de ayer?' : echo ? 'Lo has visto hace un momento' : 'Repaso'),
+    el('p', { class: 'kicker' }, first ? '¿Te acuerdas de ayer?' : echo ? 'Lo has visto hace un momento' : 'Repaso'),
     el('p', { class: 'prompt' }, '¿Qué significa? Dilo o piénsalo antes de mirar.'),
-    figure || el('div', { class: 'zh' }, unit.zh),
+    figure || el('div', { class: 'paper' }, el('div', { class: 'zh', lang: 'zh-Hans' }, unit.zh)),
     audioOk ? playButtons(unit, { autoplay: true }) : null,
     hintBox,
     el('div', { class: 'stack' }, showBtn, hintBtn));
@@ -166,7 +169,7 @@ export async function recall(root, unit, ctx, { echo = false, first = false } = 
   root.append(el('div', { class: 'feedback good' }, phraseBlock(unit), blocksRow(unit, ctx), showNote ? el('p', { class: 'note' }, unit.note) : null));
   root.append(
     el('p', { class: 'small muted' }, hinted ? '¿Cómo te ha ido? Con pista, como mucho cuenta «dudé».' : '¿Cómo te ha ido?'),
-    el('div', { class: 'row' }, grade('No me salía', 1), grade('Dudé', 2), grade('Lo sabía', 3, 'primary')));
+    el('div', { class: 'grades' }, grade('No me salía', 1), grade('Dudé', 2), grade('Lo sabía', 3, 'good')));
   let rating = await picked;
   if (hinted) rating = Math.min(rating, 2);
   return { skill: readOnly ? 'R' : 'L', unitId: unit.id, exercise: echo ? 'echo' : 'recall', rating, detail: { hinted, ms: Math.round(ms) } };

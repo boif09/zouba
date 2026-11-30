@@ -37,10 +37,34 @@ export function hanziFigure(unit, { draw = 1, strokes = 0, mini = false, label }
   return fig;
 }
 
-// Pinyin coloreado por tono (opcional, ayuda visual).
-export function pinyinNode(pyd, { color = true } = {}) {
+// Pinyin coloreado por tono, sílaba a sílaba (1 rojo, 2 naranja, 3 verde, 4 azul, neutro gris).
+// `pyd` es el pinyin de lectura (palabras juntas: «chūkǒu»); `py`, el alineado por sílabas
+// («chū kǒu»), sirve para cortar las palabras. Sin `py`, se colorea palabra a palabra.
+export function pinyinNode(pyd, { color = true, py = null } = {}) {
   const span = el('span', { class: 'py' });
-  for (const part of String(pyd).split(/(\s+)/)) {
+  const text = String(pyd);
+  const lengths = py ? String(py).split(/\s+/).map((s) => (s.normalize('NFD').replace(/[^a-zA-Zü]/g, '').match(/\p{L}/gu) || []).length).filter(Boolean) : null;
+  const letters = (text.normalize('NFC').match(/\p{L}/gu) || []).length;
+  if (color && lengths && lengths.reduce((a, b) => a + b, 0) === letters) {
+    let i = 0;
+    let left = lengths[0];
+    let chunk = '';
+    const flush = () => {
+      if (!chunk) return;
+      const tone = toneOfWord(chunk);
+      span.append(tone ? el('span', { class: `t${tone}` }, chunk) : chunk);
+      chunk = '';
+    };
+    for (const ch of text.normalize('NFC')) {
+      if (!/\p{L}/u.test(ch)) { flush(); span.append(ch); continue; }
+      if (left === 0) { flush(); i += 1; left = lengths[i]; }
+      chunk += ch;
+      left -= 1;
+    }
+    flush();
+    return span;
+  }
+  for (const part of text.split(/(\s+)/)) {
     const tone = toneOfWord(part);
     span.append(color && tone ? el('span', { class: `t${tone}` }, part) : part);
   }

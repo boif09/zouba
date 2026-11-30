@@ -17,6 +17,16 @@ test("el contenido real valida sin errores", () => {
   assert.deepEqual(errors, []);
 });
 
+test("la fuente china recortada cubre todos los hanzi del contenido", () => {
+  // Si falla: python tools/fonts/subset.py (y commitear public/fonts).
+  const covered = new Set(JSON.parse(readFileSync(join(root, "public/fonts/chars.json"), "utf8")));
+  const missing = new Set();
+  for (const f of readdirSync(srcDir).filter((x) => x.endsWith(".json"))) {
+    for (const c of readFileSync(join(srcDir, f), "utf8")) if (/\p{Script=Han}/u.test(c) && !covered.has(c)) missing.add(c);
+  }
+  assert.deepEqual([...missing], []);
+});
+
 test("pinyin forzado para TTS", () => {
   assert.equal(forceTts("银行", "yín háng", defaults), "银[h][áng]");
   assert.equal(forceTts("还了", "huán le", defaults), "[h][uán]了");

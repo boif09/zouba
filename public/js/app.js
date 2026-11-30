@@ -118,8 +118,9 @@ async function home() {
       el('div', { class: 'row between' }, el('strong', {}, 'Esta semana'), el('span', { class: 'muted small' }, `${done} de ${app.settings.weekGoal} días`)),
       el('div', { class: 'week' }, week.map((d) => el('div', { class: `day${d.done ? ' done' : ''}${d.today ? ' today' : ''}`, title: d.day }, 'LMXJVSD'[week.indexOf(d)])))),
     el('div', { class: 'card' },
-      el('p', { class: 'muted small' }, mission ? `Misión: ${mission.title_es}` : '¡Has completado todo lo disponible!'),
-      mission ? el('p', {}, mission.cando_es) : null,
+      mission ? el('span', { class: 'chip' }, `Etapa ${mission.stage} · ${app.content.stages.find((s) => s.stage === mission.stage)?.title_es ?? ''}`) : null,
+      el('h2', { style: 'margin:10px 0 4px' }, mission ? mission.title_es : '¡Has completado todo lo disponible!'),
+      mission ? el('p', { class: 'muted', style: 'margin-top:0' }, mission.cando_es) : null,
       el('div', { class: 'segmented', role: 'group', 'aria-label': 'Cómo vas a practicar' }, modeButtons),
       el('p'),
       el('button', { class: 'btn primary block', onclick: () => { app.pendingMode = mode; location.hash = '#/sesion'; } }, `Empezar · ${app.settings.minutes} min`)),
@@ -176,7 +177,7 @@ function guide() {
     const q = search.value.trim().toLowerCase();
     const filtered = units.filter((u) => !q || u.es.toLowerCase().includes(q) || u.zh.includes(q) || (u.py_plain || '').includes(q.replace(/\s/g, '')));
     mount(list, filtered.length ? filtered.map((u) => el('div', { class: 'phrase' },
-      el('div', {}, el('div', { class: 'zh small' }, u.zh), pinyinNode(u.pyd || u.py), el('div', { class: 'es small' }, u.es)),
+      el('div', {}, el('div', { class: 'zh small' }, u.zh), pinyinNode(u.pyd || u.py, { py: u.py }), el('div', { class: 'es small' }, u.es)),
       el('div', { class: 'row' },
         el('button', { class: 'play slow', 'aria-label': 'Escuchar', onclick: () => play(u) }, '▶'),
         el('button', { class: 'btn ghost', onclick: () => showLocal(u) }, 'Enseñar')))) : el('p', { class: 'muted' }, units.length ? 'Nada coincide.' : 'Aquí aparecerán las frases que vayas aprendiendo.'));
@@ -193,7 +194,7 @@ function drawer() {
   const known = all.filter((u) => isIntroduced(app.states, u.id));
   const grid = el('div', { class: 'hanzi-grid' }, all.map((u) => (isIntroduced(app.states, u.id)
     ? el('button', { class: 'hanzi-tile', 'aria-label': `${u.zh}, ${u.es}`, onclick: () => drawerCard(u) },
-      hanziFigure(u, { draw: 0, strokes: 1, label: u.zh }), pinyinNode(u.pyd || u.py))
+      hanziFigure(u, { draw: 0, strokes: 1, label: u.zh }), pinyinNode(u.pyd || u.py, { py: u.py }))
     : el('div', { class: 'hanzi-tile locked', 'aria-label': 'Carácter por descubrir' }, el('div', { class: 'lock' }, '?'), el('span', { class: 'small' }, 'por descubrir')))));
   mount(view,
     el('h1', {}, 'El cajón de los hanzi'),
@@ -221,7 +222,7 @@ function drawerCard(unit) {
     el('div', { class: 'card stack' },
       figure,
       el('div', { class: 'row', style: 'justify-content:center' }, toggle, el('button', { class: 'play slow', 'aria-label': 'Escuchar', onclick: () => play(unit) }, '▶')),
-      el('div', { class: 'row', style: 'justify-content:center; gap:14px' }, el('span', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py), el('strong', {}, unit.es)),
+      el('div', { class: 'row', style: 'justify-content:center; gap:14px' }, el('span', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py, { py: unit.py }), el('strong', {}, unit.es)),
       unit.note ? el('p', { class: 'note' }, unit.note) : null,
       words.length ? el('div', { class: 'stack' }, el('p', { class: 'muted small' }, 'Aparece en'),
         el('div', { class: 'appears' }, words.map((w) => (isIntroduced(app.states, w.id)
@@ -243,7 +244,7 @@ function freeReview(known) {
       figure.set(1, 0.35);
       play(unit);
       mount(back,
-        el('div', { class: 'row', style: 'justify-content:center; gap:14px' }, pinyinNode(unit.pyd || unit.py), el('strong', {}, unit.es)),
+        el('div', { class: 'row', style: 'justify-content:center; gap:14px' }, pinyinNode(unit.pyd || unit.py, { py: unit.py }), el('strong', {}, unit.es)),
         unit.note ? el('p', { class: 'note' }, unit.note) : null,
         el('div', { class: 'row between' },
           el('button', { class: 'btn ghost', onclick: drawer }, 'Terminar'),
@@ -260,7 +261,7 @@ function freeReview(known) {
 
 function showLocal(unit) {
   const overlay = el('div', { class: 'show-local', role: 'dialog', 'aria-label': 'Enseñar a un local' },
-    el('div', { class: 'stack' }, el('div', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py),
+    el('div', { class: 'stack' }, el('div', { class: 'zh' }, unit.zh), pinyinNode(unit.pyd || unit.py, { py: unit.py }),
       el('div', { class: 'row', style: 'justify-content:center' },
         el('button', { class: 'play', onclick: () => play(unit) }, '▶'),
         el('button', { class: 'btn', onclick: () => overlay.remove() }, 'Cerrar'))));
