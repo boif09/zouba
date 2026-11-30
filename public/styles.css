@@ -369,7 +369,7 @@ input[type="text"], input[type="time"], select {
 .sign { cursor: pointer; outline: none; }
 .sign .board { transition: fill .2s ease; }
 .sign:focus-visible .board { stroke: #4457C9; stroke-width: 4; }
-.sign.ok .board { fill: #35B864; }
+.sign.ok .board { fill: #35B864; stroke: #FFB81F; stroke-width: 5; }
 .sign.no { animation: wiggle .4s ease; }
 .sign-zh { font-family: var(--font-zh); font-weight: 900; font-size: 28px; }
 .traveler { transition: transform .6s ease; }

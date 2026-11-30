@@ -254,6 +254,7 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
 }
 
 // ── Carteles en el aeropuerto ─────────────────────────────────────────────
+const SIGN_COLORS = ['#12A6A8', '#4457C9', '#EF4B32', '#2F7D4F', '#C73A78', '#B87800'];
 // Cada misión es el repaso de un cartel: a la primera, «lo sabía»; con un fallo, «dudé»; con más, «no».
 export async function carteles(root, targets, ctx, { log = true, onScore = ctx.onScore } = {}) {
   const units = ctx.index.units;
@@ -268,24 +269,22 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
     n.append(...kids);
     return n;
   };
+  // Aloy camina por el suelo del vestíbulo hasta el cartel correcto.
   const traveler = svgEl('g', { class: 'traveler' },
-    svgEl('circle', { cx: 0, cy: 0, r: 9, fill: '#2A231D' }),
-    svgEl('path', { d: 'M0 9 L0 40 M0 40 L-9 62 M0 40 L9 62 M0 18 L-11 32 M0 18 L11 30', stroke: '#2A231D', 'stroke-width': 5, 'stroke-linecap': 'round', fill: 'none' }),
-    svgEl('rect', { x: 4, y: 12, width: 12, height: 18, rx: 4, fill: '#A3261C' }));
+    svgEl('image', { href: 'img/aloy-saluda.webp', x: -30, y: 0, width: 60, height: 79 }));
   const moveTo = (x, y) => { traveler.style.transform = `translate(${x}px, ${y}px)`; };
   const signEls = new Map();
   const scene = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Vestíbulo del aeropuerto de Kunming con carteles' },
-    svgEl('rect', { width: W, height: H, fill: '#EFE3C8' }),
-    svgEl('ellipse', { cx: 300, cy: 26, rx: 90, ry: 34, fill: '#C9D9E3', opacity: '.7' }),
-    svgEl('ellipse', { cx: W / 2, cy: H - 10, rx: 230, ry: 26, fill: '#C9A36A', opacity: '.45' }),
-    svgEl('path', { d: `M0 20 Q ${W / 2} 4 ${W} 20`, stroke: '#2A231D', 'stroke-width': 3, fill: 'none' }),
-    ...placed.map((p) => {
+    // Fondo de Nano Banana (sin texto: los carteles se ponen encima). Pegado abajo para que el suelo se vea siempre.
+    svgEl('rect', { width: W, height: H, fill: '#EAF4F7' }),
+    svgEl('image', { href: 'img/escena-aeropuerto.webp', x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMax slice' }),
+    ...placed.map((p, i) => {
       const u = units.get(p.id);
       const g = svgEl('g', { class: 'sign', tabindex: '0', role: 'button', 'aria-label': `Cartel ${u.zh}` },
         svgEl('line', { x1: p.x + 14, y1: p.y - 14, x2: p.x + 14, y2: p.y, stroke: '#2A231D', 'stroke-width': 3 }),
         svgEl('line', { x1: p.x + p.w - 14, y1: p.y - 14, x2: p.x + p.w - 14, y2: p.y, stroke: '#2A231D', 'stroke-width': 3 }),
-        svgEl('rect', { class: 'board', x: p.x, y: p.y, width: p.w, height: 54, rx: 8, fill: '#2E3B36', stroke: '#2A231D', 'stroke-width': 2 }),
-        Object.assign(svgEl('text', { x: p.x + p.w / 2, y: p.y + 38, 'text-anchor': 'middle', fill: '#F6EBD2', class: 'sign-zh' }), { textContent: u.zh }));
+        svgEl('rect', { class: 'board', x: p.x, y: p.y, width: p.w, height: 54, rx: 12, fill: SIGN_COLORS[i % SIGN_COLORS.length], stroke: '#1E2433', 'stroke-width': 2.5 }),
+        Object.assign(svgEl('text', { x: p.x + p.w / 2, y: p.y + 38, 'text-anchor': 'middle', fill: '#FFFFFF', class: 'sign-zh' }), { textContent: u.zh }));
       g.style.transformOrigin = `${p.x + p.w / 2}px ${p.y}px`;
       g.addEventListener('click', () => tap(u, g, p));
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(u, g, p); } });
@@ -293,7 +292,7 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
       return g;
     }),
     traveler);
-  moveTo(W / 2, H - 74);
+  moveTo(W / 2, H - 86);
 
   const ask = el('h2', { class: 'ask' });
   const toast = el('div', { class: 'toast' }, el('span', { class: 'muted small' }, 'Toca un cartel. Si te equivocas, te digo qué pone.'));
@@ -333,7 +332,7 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
     current.locked = true;
     onScore?.(current.wrong === 0);
     g.classList.add('ok');
-    moveTo(p.x + p.w / 2, H - 74); // camina por el suelo hasta debajo del cartel
+    moveTo(p.x + p.w / 2, H - 86); // camina por el suelo hasta debajo del cartel
     celebrate(toast, current.wrong ? '' : '¡Eso!');
     const { btn, done } = nextButton(results.length + 1 < missions.length ? 'Siguiente misión' : 'Seguir');
     toast.className = 'toast good';
