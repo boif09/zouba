@@ -3,7 +3,7 @@
 // - /api NUNCA se cachea: el estado offline vive en IndexedDB.
 // - Nunca se cachean respuestas redirigidas (login de Authelia).
 // - /?reauth=… y /login van siempre a red para que Authelia pueda mostrar su login.
-const VERSION = 'zouba-v11';
+const VERSION = 'zouba-v12';
 const SHELL = [
   './', 'index.html', 'styles.css', 'fonts/fonts.css', 'theme.js', 'manifest.webmanifest', 'icon.svg',
   'js/app.js', 'js/api.js', 'js/ui.js', 'js/content.js', 'js/session.js', 'js/audio.js', 'js/exercises.js', 'js/games.js',
