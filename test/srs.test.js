@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { replay, normalizeReviewedAt, effectiveRating, retrievability, RATING } from '../shared/srs.js';
+import { replay, applyReview, inLearning, normalizeReviewedAt, effectiveRating, retrievability, RATING } from '../shared/srs.js';
 
 const log = (id, at, rating, extra = {}) => ({ id, skill: 'L', rating, silent: 0, reviewed_at: at, ...extra });
 
@@ -56,4 +56,39 @@ test('retrievability baja con el tiempo', () => {
   const soon = retrievability(r.card, new Date('2026-12-02T10:00:00.000Z'));
   const late = retrievability(r.card, new Date('2027-01-01T10:00:00.000Z'));
   assert.ok(soon > late && soon <= 1 && late >= 0, `${soon} / ${late}`);
+});
+
+test('encuentro y eco del día 0 no avanzan FSRS: la tarjeta nace sin repasos y vence al día siguiente', () => {
+  const day0 = '2026-12-01T10:00:00.000Z';
+  const learning = replay([
+    log('e1', day0, RATING.GOOD, { exercise: 'encounter' }),
+    log('e2', '2026-12-01T10:03:00.000Z', RATING.EASY, { exercise: 'echo' }),
+  ]);
+  assert.equal(learning.card.reps, 0);
+  assert.equal(learning.introducedAt, day0);
+  assert.ok(Date.parse(learning.due) > Date.parse(day0));
+  // El primer repaso real (día 1) es el que crea el intervalo, igual que si no hubiera habido día 0.
+  const withRecall = replay([
+    log('e1', day0, RATING.GOOD, { exercise: 'encounter' }),
+    log('r1', '2026-12-02T10:00:00.000Z', RATING.GOOD, { exercise: 'recall' }),
+  ]);
+  const plain = replay([log('r1', '2026-12-02T10:00:00.000Z', RATING.GOOD, { exercise: 'recall' })]);
+  assert.equal(withRecall.card.reps, 1);
+  assert.equal(withRecall.due, plain.due);
+  assert.equal(withRecall.introducedAt, day0);
+});
+
+test('applyReview local coincide con el replay en el ciclo de aprendizaje', () => {
+  const logs = [
+    log('e1', '2026-12-01T10:00:00.000Z', RATING.GOOD, { exercise: 'encounter' }),
+    log('e2', '2026-12-01T10:04:00.000Z', RATING.AGAIN, { exercise: 'echo' }),
+    log('r1', '2026-12-02T09:00:00.000Z', RATING.HARD, { exercise: 'recall' }),
+  ];
+  let state = null;
+  for (const l of logs) state = applyReview(state, l);
+  const server = replay(logs);
+  assert.equal(state.due, server.due);
+  assert.equal(state.introduced_at, server.introducedAt);
+  assert.ok(inLearning(applyReview(null, logs[0])));
+  assert.ok(!inLearning(state));
 });

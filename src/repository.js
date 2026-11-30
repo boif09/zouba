@@ -60,7 +60,7 @@ export function createRepository(db, { now = () => new Date() } = {}) {
       (id, user_id, unit_id, skill, exercise, rating, silent, response_ms, detail_json, session_id, device_id, reviewed_at_raw, reviewed_at, received_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`),
     logOwner: db.prepare('SELECT user_id FROM review_log WHERE id = ?'),
-    logsForKey: db.prepare('SELECT id, skill, rating, silent, reviewed_at FROM review_log WHERE user_id = ? AND unit_id = ? AND skill = ?'),
+    logsForKey: db.prepare('SELECT id, skill, exercise, rating, silent, reviewed_at FROM review_log WHERE user_id = ? AND unit_id = ? AND skill = ?'),
     upsertState: db.prepare(`INSERT INTO skill_state (user_id, unit_id, skill, card_json, due, introduced_at, pending_voice, updated_at, rev)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id, unit_id, skill) DO UPDATE SET card_json = excluded.card_json, due = excluded.due,

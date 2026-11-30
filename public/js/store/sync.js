@@ -49,7 +49,7 @@ export function configureSync({ owner, onState }) {
 
 // Aplica filas autoritativas del servidor al estado local.
 async function applyServer(owner, result) {
-  const entries = (result.state || []).map((s) => [stateKey(s.unit_id, s.skill), { card: s.card, due: s.due, pending_voice: Boolean(s.pending_voice), rev: s.rev }]);
+  const entries = (result.state || []).map((s) => [stateKey(s.unit_id, s.skill), { card: s.card, due: s.due, introduced_at: s.introduced_at, pending_voice: Boolean(s.pending_voice), rev: s.rev }]);
   if (entries.length) await putStates(owner, entries);
   if (result.missions?.length) {
     const missions = await kvGet(owner, 'missions', {});

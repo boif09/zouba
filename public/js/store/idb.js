@@ -48,7 +48,7 @@ export async function kvSet(owner, name, value) {
   return done(tx);
 }
 
-// Estado FSRS local: Map "<unidad>|<habilidad>" -> { card, due, pending_voice, rev }
+// Estado FSRS local: Map "<unidad>|<habilidad>" -> { card, due, introduced_at, pending_voice, rev }
 export async function loadStates(owner) {
   const db = await open();
   const range = IDBKeyRange.bound(`${owner}|`, `${owner}|￿`);

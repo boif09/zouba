@@ -1,5 +1,5 @@
 // Planificador de la sesión diaria (docs/design/03-cliente-pwa.md §4). Puro: sin DOM ni red.
-import { retrievability } from './srs.js';
+import { retrievability, inLearning, FIRST_RECALL_DELAY_MS } from './srs.js';
 
 export const TEMPLATES = {
   5: { review: 8, fresh: 2, closer: false },
@@ -11,7 +11,14 @@ const CATCH_UP_THRESHOLD = 30;      // familias vencidas a partir de las cuales 
 const WELCOME_BACK_DAYS = 3;
 const WELCOME_BACK_REVIEW = 8;
 const DAY = 86_400_000;
+const DAILY_NEW_MAX = 8;            // tope de encuentros nuevos por día, aunque se hagan varias rondas
+const S_PROMOTE_DAYS = 3;           // decirlo (S) entra cuando escucharlo (L) ya aguanta 3 días
+const S_PROMOTE_PER_SESSION = 2;
 const PRIORITY_TAGS = { urgente: 1.5, reparacion: 1.4, numeros: 1.2, dinero: 1.2, transporte: 1.1 };
+
+export const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const introducedDay = (s) => localDay(new Date(s.introduced_at ?? Date.parse(s.due) - FIRST_RECALL_DELAY_MS));
+const supportsS = (unit) => (unit.skills ? unit.skills.includes('S') : unit.type !== 'char');
 
 export const stateKey = (unitId, skill) => `${unitId}|${skill}`;
 
@@ -86,54 +93,92 @@ export function bossReady(index, states, mission, now = new Date()) {
  * @param {number} p.sessionsToday sesiones ya hechas hoy (hora local)
  * @param {Date} p.now
  */
-export function planSession({ index, states, missionProgress = {}, minutes = 7, mode = 'voz', lastSessionAt = null, sessionsToday = 0, now = new Date() }) {
+export function planSession({ index, states, missionProgress = {}, minutes = 7, mode = 'voz', lastSessionAt = null, sessionsToday = 0, recallRate = null, now = new Date() }) {
   const template = TEMPLATES[minutes] || TEMPLATES[7];
   const away = lastSessionAt ? (now.getTime() - Date.parse(lastSessionAt)) / DAY : 0;
   const welcomeBack = sessionsToday === 0 && away >= WELCOME_BACK_DAYS;
+  const today = localDay(now);
 
-  // Vencidas (solo L/S llevan estado), agrupadas por unidad.
+  // Primer recuerdo (lo que se conoció un día anterior y aún no se ha recordado nunca): va siempre primero.
+  // Vencidas normales: agrupadas por unidad y ordenadas por urgencia.
+  const firsts = [];
   const due = [];
+  let introducedToday = 0;
   for (const [key, s] of states) {
-    if (Date.parse(s.due) > now.getTime()) continue;
     const [unitId, skill] = key.split('|');
     if (!index.units.has(unitId)) continue; // contenido retirado
+    if (inLearning(s)) {
+      if (introducedDay(s) === today) { introducedToday += 1; continue; }
+      firsts.push({ unitId, skill, first: true, at: s.introduced_at ?? s.due });
+      continue;
+    }
+    if (Date.parse(s.due) > now.getTime()) continue;
     const r = retrievability(s.card, now);
     let score = (1 - r) * importance(index.units.get(unitId));
     if (skill === 'S' && s.pending_voice && mode === 'voz') score += 1; // recuperar lo dicho en silencio
     due.push({ unitId, skill, score });
   }
+  firsts.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.unitId < b.unitId ? -1 : 1));
   const dueFamilies = new Set(due.map((d) => d.unitId)).size;
   due.sort((a, b) => b.score - a.score || (a.unitId < b.unitId ? -1 : 1));
+
+  // Decirlo entra más tarde que escucharlo (docs/design/07 §7): cuando L ya está asentada.
+  const promotions = [];
+  for (const [key, s] of states) {
+    const [unitId, skill] = key.split('|');
+    const unit = index.units.get(unitId);
+    if (skill !== 'L' || !unit || inLearning(s) || !supportsS(unit)) continue;
+    if (s.card.stability < S_PROMOTE_DAYS || states.has(stateKey(unitId, 'S'))) continue;
+    promotions.push({ unitId, skill: 'S', promote: true, score: s.card.stability });
+  }
+  promotions.sort((a, b) => a.score - b.score || (a.unitId < b.unitId ? -1 : 1));
 
   const reviewCap = welcomeBack ? WELCOME_BACK_REVIEW : template.review;
   const picked = [];
   const usedUnits = new Set();
   const blocked = new Set();
   const take = (d) => {
-    picked.push({ type: 'review', unitId: d.unitId, skill: d.skill });
+    picked.push({ type: 'review', unitId: d.unitId, skill: d.skill, ...(d.first ? { first: true } : {}), ...(d.promote ? { promote: true } : {}) });
     usedUnits.add(d.unitId);
     for (const r of index.related.get(d.unitId) || []) blocked.add(r);
   };
-  // Primero garantiza al menos una de escuchar y una de decir.
+  // Los primeros recuerdos no compiten con el tope: si se saltan, se pierde el momento clave.
+  for (const d of firsts) take(d);
+  // Garantiza al menos una de escuchar y una de decir.
   for (const skill of ['L', 'S']) {
-    const d = due.find((x) => x.skill === skill && !blocked.has(x.unitId));
-    if (d && picked.length < reviewCap) take(d);
+    const d = due.find((x) => x.skill === skill && !blocked.has(x.unitId) && !usedUnits.has(x.unitId));
+    if (d && picked.length < reviewCap + firsts.length) take(d);
   }
   for (const d of due) {
-    if (picked.length >= reviewCap) break;
+    if (picked.length >= reviewCap + firsts.length) break;
     if (usedUnits.has(d.unitId) || blocked.has(d.unitId)) continue; // una tarjeta por familia y sesión
     take(d);
   }
+  let promoted = 0;
+  for (const d of promotions) {
+    if (promoted >= S_PROMOTE_PER_SESSION || picked.length >= reviewCap + firsts.length) break;
+    if (usedUnits.has(d.unitId) || blocked.has(d.unitId)) continue;
+    take(d);
+    promoted += 1;
+  }
 
+  // Lo nuevo depende de cómo fue el último primer recuerdo y de lo que queda por asentar.
   let freshCount = welcomeBack ? 0 : template.fresh;
-  if (!welcomeBack && dueFamilies > CATCH_UP_THRESHOLD) freshCount = 1;
+  if (!welcomeBack && recallRate != null) {
+    if (recallRate < 0.7) freshCount = 1;
+    else if (recallRate >= 0.9) freshCount += 1;
+  }
+  if (!welcomeBack && (dueFamilies > CATCH_UP_THRESHOLD || firsts.length > template.fresh * 2)) freshCount = Math.min(freshCount, 1);
+  freshCount = Math.max(0, Math.min(freshCount, DAILY_NEW_MAX - introducedToday));
   const fresh = nextNewUnits(index, states, missionProgress, freshCount).filter((id) => !blocked.has(id) && !usedUnits.has(id));
 
   const mission = currentMission(index, missionProgress);
   const steps = [];
+  const firstSteps = picked.filter((p) => p.first);
+  steps.push(...firstSteps);
   if (!welcomeBack) steps.push({ type: 'warmup' });
   // Repaso intercalado: escuchar y decir mezclados (ya vienen ordenados por urgencia).
-  steps.push(...picked);
+  steps.push(...picked.filter((p) => !p.first));
   for (const unitId of fresh) steps.push({ type: 'new', unitId });
   if (!welcomeBack && mission?.boss && bossReady(index, states, mission, now)) {
     steps.push({ type: 'boss', missionId: mission.id, dialogueId: mission.boss });
@@ -145,6 +190,7 @@ export function planSession({ index, states, missionProgress = {}, minutes = 7, 
     minutes,
     missionId: mission?.id ?? null,
     dueFamilies,
+    firstRecalls: firstSteps.length,
     catchUp: !welcomeBack && dueFamilies > CATCH_UP_THRESHOLD,
     steps,
   };

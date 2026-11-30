@@ -156,3 +156,19 @@ test('export devuelve el historial completo del usuario', async (t) => {
   assert.deepEqual(ex.body.reviews[0].detail, { heard: '你好' });
   assert.equal(ex.body.user.username, 'xavi');
 });
+
+test('el encuentro del día 0 se guarda pero no cuenta como repaso: la tarjeta nace sin repasos', async (t) => {
+  const app = await start();
+  t.after(app.close);
+  const enc = review('w.nihao', 'L', 3, '2026-12-01T10:00:00.000Z', { exercise: 'encounter' });
+  const eco = review('w.nihao', 'L', 4, '2026-12-01T10:05:00.000Z', { exercise: 'echo' });
+  await app.api('POST', '/sync', { owner: 'xavi', deviceId: 'device-aaaa-1111', reviews: [enc, eco] });
+  let st = (await app.api('GET', '/state')).body.state[0];
+  assert.equal(st.card.reps, 0);
+  assert.equal(st.introduced_at, '2026-12-01T10:00:00.000Z');
+  const day1 = review('w.nihao', 'L', 3, '2026-12-02T09:00:00.000Z', { exercise: 'recall' });
+  await app.api('POST', '/sync', { owner: 'xavi', deviceId: 'device-aaaa-1111', reviews: [day1] });
+  st = (await app.api('GET', '/state')).body.state.at(-1);
+  assert.equal(st.card.reps, 1);
+  assert.equal(st.introduced_at, '2026-12-01T10:00:00.000Z');
+});

@@ -3,13 +3,21 @@
 // así dos dispositivos que sincronizan tarde llegan siempre al mismo resultado.
 import { fsrs, generatorParameters, createEmptyCard, Rating } from './vendor/ts-fsrs.js';
 
-// Sin fuzz (determinista) y sin pasos cortos de aprendizaje: la sesión ya repite lo nuevo dentro del día.
+// Sin fuzz (determinista) y sin pasos cortos de FSRS: el aprendizaje del día 0 lo llevan los pasos propios (abajo).
 const scheduler = fsrs(generatorParameters({ enable_fuzz: false, enable_short_term: false, request_retention: 0.9 }));
 
 // MVP: escuchar y decir llevan tarjeta. R solo la llevan las unidades que únicamente se leen (carteles);
 // el cliente nunca envía R para el resto (docs/design/06, revisión de código).
 export const FSRS_SKILLS = new Set(['L', 'S', 'R']);
 export const RATING = { AGAIN: Rating.Again, HARD: Rating.Hard, GOOD: Rating.Good, EASY: Rating.Easy };
+
+// Ciclo «aprender hoy, recordar mañana» (docs/design/07 §2): el encuentro y el eco del día 0 quedan en el
+// historial pero NO avanzan FSRS. La tarjeta nace sin repasos y vence al día siguiente; el primer repaso real
+// es el recuerdo del día 1.
+export const LEARNING_EXERCISES = new Set(['encounter', 'echo']);
+export const isLearningLog = (log) => LEARNING_EXERCISES.has(log.exercise);
+export const FIRST_RECALL_DELAY_MS = 12 * 60 * 60 * 1000; // aproximado; el planificador usa el día local
+const learningCard = (at) => ({ ...createEmptyCard(at), due: new Date(at.getTime() + FIRST_RECALL_DELAY_MS) });
 
 const MAX_FUTURE_MS = 5 * 60 * 1000;
 const MAX_PAST_MS = 30 * 24 * 60 * 60 * 1000;
@@ -36,15 +44,16 @@ export function compareLogs(a, b) {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-// logs: [{ id, skill, rating, silent, reviewed_at }] de UNA (unidad, habilidad).
+// logs: [{ id, skill, exercise, rating, silent, reviewed_at }] de UNA (unidad, habilidad).
 // Devuelve { card, due, introducedAt, pendingVoice } o null si no hay historial.
 export function replay(logs) {
   if (!logs.length) return null;
   const sorted = [...logs].sort(compareLogs);
   const first = new Date(sorted[0].reviewed_at);
-  let card = createEmptyCard(first);
+  const real = sorted.filter((log) => !isLearningLog(log));
+  let card = real.length ? createEmptyCard(new Date(real[0].reviewed_at)) : learningCard(first);
   let pendingVoice = false;
-  for (const log of sorted) {
+  for (const log of real) {
     card = scheduler.next(card, new Date(log.reviewed_at), effectiveRating(log)).card;
     if (log.skill === 'S') pendingVoice = Boolean(log.silent);
   }
@@ -60,15 +69,25 @@ export function replay(logs) {
 // por la reproducción completa del historial al sincronizar.
 export function applyReview(state, log) {
   const at = new Date(log.reviewed_at);
-  const card = state ? deserializeCard(state.card) : createEmptyCard(at);
+  const introducedAt = state?.introduced_at ?? at.toISOString();
+  if (isLearningLog(log)) {
+    if (state) return state;
+    const card = learningCard(at);
+    return { card: serializeCard(card), due: card.due.toISOString(), introduced_at: introducedAt, pending_voice: false, rev: 0 };
+  }
+  const card = state && state.card.reps > 0 ? deserializeCard(state.card) : createEmptyCard(at);
   const next = scheduler.next(card, at, effectiveRating(log)).card;
   return {
     card: serializeCard(next),
     due: next.due.toISOString(),
+    introduced_at: introducedAt,
     pending_voice: log.skill === 'S' ? Boolean(log.silent) : Boolean(state?.pending_voice),
     rev: state?.rev ?? 0,
   };
 }
+
+// ¿Está la tarjeta todavía en el día 0 (solo encuentro/eco, sin primer recuerdo)?
+export const inLearning = (state) => Boolean(state) && state.card.reps === 0;
 
 // Probabilidad de recordar ahora (0..1). Sirve para ordenar el repaso.
 export function retrievability(cardJson, now = new Date()) {

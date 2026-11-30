@@ -1,7 +1,8 @@
 // Ejecuta una sesión: plan → ejercicios → registro local + outbox (docs/design/03 §4).
 import { el, mount, shuffle } from './ui.js';
 import { planSession, stateKey, isIntroduced, unitState } from '../../shared/planner.js';
-import { applyReview } from '../../shared/srs.js';
+import { applyReview, isLearningLog } from '../../shared/srs.js';
+import { interleave } from '../../shared/sequence.js';
 import { putStates, kvGet, kvSet } from './store/idb.js';
 import { enqueue, flush } from './store/sync.js';
 import * as ex from './exercises.js';
@@ -11,38 +12,52 @@ function localDay(d = new Date()) {
 }
 
 // Convierte los pasos del plan en una lista de ejercicios concretos según el modo.
-function expand(plan, app) {
+// Orden: primeros recuerdos («¿te acuerdas de ayer?») → calentamiento y repasos, con los encuentros
+// nuevos repartidos entre ellos → cada eco unos ejercicios después de su encuentro (shared/sequence.js).
+export function expand(plan, app) {
   const { index, sounds } = app.content;
   const voice = plan.mode === 'voz';
-  const out = [];
   const sayOrBuild = (unit, opts = {}) => (voice ? ['sayIt', unit, opts] : ['build', unit, opts]);
+  const firsts = [];
+  const rest = [];
+  const encounters = [];
   for (const step of plan.steps) {
     if (step.type === 'warmup') {
       // Etapa 0: oído (pares mínimos). Después, alternar con números en la calle.
       const pairs = shuffle(sounds.minimal_pairs).slice(0, 3);
       const stage1 = [...app.states.keys()].some((k) => index.units.get(k.split('|')[0])?.stage >= 1);
-      if (stage1 && Math.random() < 0.5) out.push(['numbersStreet'], ['numbersStreet']);
-      else for (const p of pairs) out.push(['minimalPair', p]);
+      if (stage1 && Math.random() < 0.5) rest.push(['numbersStreet'], ['numbersStreet']);
+      else for (const p of pairs) rest.push(['minimalPair', p]);
       continue;
     }
     const unit = index.units.get(step.unitId);
     if (step.type === 'review' && unit) {
-      if (step.skill === 'L' || step.skill === 'R') out.push(['audioMeaning', unit]);
-      else {
-        const variant = unit.slots ? ex.slotVariant(unit, app.ctx) : null;
-        out.push(variant
+      if (step.first) firsts.push(['recall', unit, { first: true }]);
+      else if (step.skill === 'L' || step.skill === 'R') {
+        // Formato rotatorio: recordar sin ayuda y, en repasos alternos, oído con opciones.
+        const reps = app.states.get(stateKey(unit.id, step.skill))?.card.reps ?? 0;
+        rest.push(reps % 2 === 1 ? ['audioMeaning', unit] : ['recall', unit]);
+      } else {
+        const variant = !step.promote && unit.slots ? ex.slotVariant(unit, app.ctx) : null;
+        rest.push(variant
           ? sayOrBuild(unit, { target: variant.target, promptEs: `${unit.es} → cambia por: ${variant.swap.es}`, exercise: 'slot' })
           : sayOrBuild(unit));
       }
     } else if (step.type === 'new' && unit) {
-      out.push(['intro', unit], ['audioMeaning', unit]);
-      const sOk = (unit.skills ? unit.skills.includes('S') : unit.type !== 'char');
-      if (sOk) out.push(sayOrBuild(unit));
+      encounters.push(unit);
     } else if (step.type === 'boss') {
-      out.push(['dialogue', index.dialogues.get(step.dialogueId), { missionId: step.missionId }]);
+      rest.push(['dialogue', index.dialogues.get(step.dialogueId), { missionId: step.missionId }]);
     }
   }
-  return out;
+  const boss = rest.findIndex((it) => it[0] === 'dialogue');
+  const tail = boss >= 0 ? rest.splice(boss, 1) : [];
+
+  return interleave({
+    firsts, rest, encounters, tail,
+    fillers: shuffle(sounds.minimal_pairs || []).map((p) => ['minimalPair', p]),
+    encounter: (unit) => ['intro', unit],
+    echo: (unit) => ['recall', unit, { echo: true }],
+  });
 }
 
 export async function runSession(root, app, { minutes, mode, kind } = {}) {
@@ -58,11 +73,12 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
     mode: mode ?? app.settings.defaultMode,
     lastSessionAt: before.length ? before[before.length - 1].started_at ?? before[before.length - 1].startedAt : null,
     sessionsToday: recent.length - before.length,
+    recallRate: freshRecallRate(await kvGet(owner, 'recallRate', null)),
   });
   const ctx = { ...app.ctx, mode: plan.mode };
   const items = expand(plan, { ...app, ctx });
   const session = { id: crypto.randomUUID(), startedAt: new Date().toISOString(), mode: plan.mode, kind: kind ?? plan.kind };
-  const stats = { reviews: 0, correct: 0, fresh: 0, learned: [] };
+  const stats = { reviews: 0, correct: 0, fresh: 0, learned: [], firstRecalls: 0, firstRecallsOk: 0 };
 
   const bar = el('i', { style: 'width:0%' });
   const stage = el('div');
@@ -87,7 +103,12 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
     }
     const result = await ex[name](stage, subject, ctx, opts);
     if (!result || result.rating == null) continue;
-    if (name === 'intro') continue;
+    // Un eco fallido: se vuelve a ver al final de la sesión (sin preguntar otra vez hoy).
+    if (result.exercise === 'echo' && result.rating === 1) items.push(['intro', subject, { again: true }]);
+    if (opts?.first) {
+      stats.firstRecalls += 1;
+      if (result.rating >= 3) stats.firstRecallsOk += 1;
+    }
     const review = {
       id: crypto.randomUUID(),
       unitId: result.unitId,
@@ -101,13 +122,15 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
       reviewedAt: new Date().toISOString(),
     };
     await enqueue(owner, 'review', review);
-    stats.reviews += 1;
-    if (result.rating >= 3) stats.correct += 1;
+    if (!isLearningLog(review)) {
+      stats.reviews += 1;
+      if (result.rating >= 3) stats.correct += 1;
+    }
     // Solo L y S llevan tarjeta FSRS (docs/design/06).
     if (result.skill === 'L' || result.skill === 'S' || result.skill === 'R') {
       const key = stateKey(result.unitId, result.skill);
       const wasNew = !isIntroduced(app.states, result.unitId);
-      const next = applyReview(app.states.get(key), { skill: review.skill, rating: review.rating, silent: review.silent, reviewed_at: review.reviewedAt });
+      const next = applyReview(app.states.get(key), { skill: review.skill, exercise: review.exercise, rating: review.rating, silent: review.silent, reviewed_at: review.reviewedAt });
       app.states.set(key, next);
       await putStates(owner, [[key, next]]);
       if (wasNew) {
@@ -117,6 +140,7 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
     }
   }
   bar.style.width = '100%';
+  if (stats.firstRecalls) await kvSet(owner, 'recallRate', { rate: stats.firstRecallsOk / stats.firstRecalls, day: today });
   await autoPassMissions(app);
 
   session.endedAt = new Date().toISOString();
@@ -126,6 +150,13 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
   await kvSet(owner, 'recentSessions', updated.slice(-60));
   flush(owner);
   return { plan, stats };
+}
+
+// Cómo fue el último «¿te acuerdas de ayer?» (solo si es reciente) para dosificar lo nuevo.
+function freshRecallRate(saved) {
+  if (!saved || typeof saved.rate !== 'number' || typeof saved.day !== 'string') return null;
+  const age = (Date.parse(localDay()) - Date.parse(saved.day)) / 86_400_000;
+  return age >= 0 && age <= 3 ? saved.rate : null;
 }
 
 // Las misiones sin diálogo final se superan cuando todas sus unidades están presentadas y asentadas.
@@ -158,9 +189,11 @@ export function summaryView(app, stats, onAgain, onHome) {
   return el('div', { class: 'card stack' },
     el('h2', {}, '¡Hecho!'),
     learned.length
-      ? el('div', {}, el('p', {}, 'Hoy has aprendido a decir:'), el('ul', {}, learned.map((u) => el('li', {}, el('span', { class: 'zh small' }, u.zh), ` — ${u.es}`))))
+      ? el('div', {}, el('p', {}, 'Hoy has conocido:'), el('ul', {}, learned.map((u) => el('li', {}, el('span', { class: 'zh small' }, u.zh), ` — ${u.es}`))))
       : el('p', {}, 'Hoy ha tocado repasar. Lo que repasas a tiempo ya no se olvida.'),
-    el('p', { class: 'muted small' }, `${stats.correct} de ${stats.reviews} a la primera.`),
+    stats.firstRecalls ? el('p', { class: 'small' }, `De lo de ayer has recordado ${stats.firstRecallsOk} de ${stats.firstRecalls}.`) : null,
+    learned.length ? el('p', { class: 'muted small' }, 'Mañana te preguntaré por lo de hoy, sin pistas.') : null,
+    stats.reviews ? el('p', { class: 'muted small' }, `${stats.correct} de ${stats.reviews} repasos a la primera.`) : null,
     el('div', { class: 'row' },
       el('button', { class: 'btn primary', onclick: onAgain }, '¿Otra ronda?'),
       el('button', { class: 'btn', onclick: onHome }, 'Volver')));

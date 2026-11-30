@@ -103,3 +103,45 @@ test('semana y contador de utilidad', () => {
   const states = new Map([[stateKey('w.nihao', 'L'), { card: { stability: 9 } }], [stateKey('w.nihao', 'S'), { card: { stability: 12 } }], [stateKey('w.xiexie', 'L'), { card: { stability: 2 } }]]);
   assert.equal(usefulCount(states), 1);
 });
+
+// Estado en día 0 (solo encuentro) de hace `daysAgo` días.
+function learningFor(daysAgo, unitId) {
+  const at = new Date(NOW.getTime() - daysAgo * 86_400_000).toISOString();
+  const r = replay([{ id: `e-${unitId}`, skill: 'L', exercise: 'encounter', rating: 3, silent: 0, reviewed_at: at }]);
+  return { card: r.card, due: r.due, introduced_at: r.introducedAt, pending_voice: false };
+}
+
+test('lo conocido ayer abre la sesión como primer recuerdo; lo de hoy no se pregunta', () => {
+  const states = new Map([
+    [stateKey('w.nihao', 'L'), learningFor(1, 'w.nihao')],
+    [stateKey('w.xiexie', 'L'), learningFor(1, 'w.xiexie')],
+    [stateKey('w.zaijian', 'L'), learningFor(0, 'w.zaijian')],
+  ]);
+  const plan = planSession({ index, states, now: NOW });
+  assert.equal(plan.firstRecalls, 2);
+  assert.deepEqual(plan.steps.slice(0, 2).map((s) => [s.unitId, s.first]), [['w.nihao', true], ['w.xiexie', true]]);
+  assert.equal(plan.steps[2].type, 'warmup');
+  const ids = plan.steps.map((s) => s.unitId).filter(Boolean);
+  assert.ok(!ids.includes('w.zaijian'), 'lo conocido hoy no se repasa ni se vuelve a presentar');
+});
+
+test('lo nuevo se ajusta a cómo fue el primer recuerdo y tiene tope diario', () => {
+  const count = (p) => p.steps.filter((s) => s.type === 'new').length;
+  assert.equal(count(planSession({ index, states: new Map(), recallRate: 0.5, now: NOW })), 1);
+  assert.equal(count(planSession({ index, states: new Map(), recallRate: 0.95, now: NOW })), 4);
+  const states = new Map();
+  for (const id of [...index.units.keys()].slice(0, 7)) states.set(stateKey(id, 'L'), learningFor(0, id));
+  assert.equal(count(planSession({ index, states, sessionsToday: 2, now: NOW })), 1, 'como mucho 8 encuentros al día');
+});
+
+test('decirlo (S) entra cuando escucharlo (L) ya está asentado', () => {
+  const unit = [...index.units.values()].find((u) => u.type !== 'char' && (!u.skills || u.skills.includes('S')));
+  const early = new Map([[stateKey(unit.id, 'L'), { ...stateFor(1), due: new Date(NOW.getTime() + 86_400_000).toISOString() }]]);
+  assert.ok(!planSession({ index, states: early, now: NOW }).steps.some((s) => s.promote));
+  const settled = stateFor(1);
+  settled.card = { ...settled.card, stability: 6 };
+  settled.due = new Date(NOW.getTime() + 5 * 86_400_000).toISOString();
+  const plan = planSession({ index, states: new Map([[stateKey(unit.id, 'L'), settled]]), now: NOW });
+  const step = plan.steps.find((s) => s.promote);
+  assert.deepEqual([step.unitId, step.skill], [unit.id, 'S']);
+});

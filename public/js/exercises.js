@@ -72,26 +72,72 @@ function distractors(unit, ctx, n = 3) {
   return pool.slice(0, n);
 }
 
-// ── Presentación de algo nuevo: escuchar primero, luego ver ─────────────────────────────
-export async function intro(root, unit, ctx) {
+const isReadOnly = (unit) => Boolean(unit.skills && !unit.skills.includes('L'));
+
+// ── Encuentro (día 0): escuchar primero, luego ver. No hay pregunta (docs/design/07 §2) ──────
+export async function intro(root, unit, ctx, { again = false } = {}) {
   const scene = ctx.sceneFor(unit.id);
   const note = unit.note ? el('p', { class: 'note' }, unit.note) : null;
   const lit = unit.lit ? el('p', { class: 'muted small' }, `Literalmente: “${unit.lit}”`) : null;
   const { btn, done } = nextButton('Entendido');
   mount(root,
-    el('p', { class: 'muted small' }, 'Nuevo'),
+    el('p', { class: 'muted small' }, again ? 'Otra vez, con calma' : 'Nuevo'),
     scene ? el('p', { class: 'muted small' }, scene.setting_es) : null,
     playButtons(unit, { autoplay: ctx.mode !== 'sin-audio' }),
     phraseBlock(unit), lit, note,
-    ctx.mode === 'voz' ? el('p', { class: 'muted small' }, 'Repítelo en voz alta un par de veces.') : null,
+    ctx.mode === 'voz' ? el('p', { class: 'muted small' }, 'Escúchalo y repítelo en voz alta, como un eco.') : null,
+    el('p', { class: 'muted small' }, 'Te lo preguntaré dentro de un rato y otra vez mañana.'),
     btn);
   await done;
-  return null;
+  if (again) return null;
+  return { skill: isReadOnly(unit) ? 'R' : 'L', unitId: unit.id, exercise: 'encounter', rating: 3 };
+}
+
+// ── Recordar: ves (y oyes) la palabra sola, la recuerdas, miras y te evalúas ───────────────────
+// Sin opciones entre las que elegir: hay que sacarlo de la cabeza. La pista cuenta como «dudé».
+export async function recall(root, unit, ctx, { echo = false, first = false } = {}) {
+  const readOnly = isReadOnly(unit);
+  const audioOk = ctx.mode !== 'sin-audio' && !readOnly;
+  const hintText = unit.note || (unit.lit ? `Literalmente: “${unit.lit}”` : null);
+  const start = performance.now();
+  let hinted = false;
+  let reveal;
+  const revealed = new Promise((r) => (reveal = r));
+  const hintBox = el('div');
+  const hintBtn = hintText ? el('button', { class: 'btn ghost', onclick: () => {
+    hinted = true;
+    hintBtn.remove();
+    mount(hintBox, el('p', { class: 'note' }, hintText));
+  } }, 'Pista (cuenta como «dudé»)') : null;
+  const showBtn = el('button', { class: 'btn primary block', onclick: () => reveal() }, 'Ver la respuesta');
+  setTimeout(() => showBtn.focus(), 50);
+  mount(root,
+    el('p', { class: 'muted small' }, first ? '¿Te acuerdas de ayer?' : echo ? 'Lo has visto hace un momento' : 'Repaso'),
+    el('p', { class: 'prompt' }, '¿Qué significa? Dilo o piénsalo antes de mirar.'),
+    el('div', { class: 'zh' }, unit.zh),
+    audioOk ? playButtons(unit, { autoplay: true }) : null,
+    hintBox,
+    el('div', { class: 'stack' }, showBtn, hintBtn));
+  await revealed;
+  const ms = performance.now() - start;
+  showBtn.remove();
+  hintBtn?.remove();
+  if (audioOk) play(unit);
+  let pick;
+  const picked = new Promise((r) => (pick = r));
+  const grade = (label, rating, cls = '') => el('button', { class: `btn ${cls}`, onclick: () => pick(rating) }, label);
+  root.append(el('div', { class: 'feedback good' }, phraseBlock(unit), unit.note && !hinted ? el('p', { class: 'note' }, unit.note) : null));
+  root.append(
+    el('p', { class: 'small muted' }, hinted ? '¿Cómo te ha ido? Con pista, como mucho cuenta «dudé».' : '¿Cómo te ha ido?'),
+    el('div', { class: 'row' }, grade('No me salía', 1), grade('Dudé', 2), grade('Lo sabía', 3, 'primary')));
+  let rating = await picked;
+  if (hinted) rating = Math.min(rating, 2);
+  return { skill: readOnly ? 'R' : 'L', unitId: unit.id, exercise: echo ? 'echo' : 'recall', rating, detail: { hinted, ms: Math.round(ms) } };
 }
 
 // ── Escuchar (L): oyes y eliges el significado. Sin audio → lees (R). ───────────────────────
 export async function audioMeaning(root, unit, ctx) {
-  const readOnly = unit.skills && !unit.skills.includes('L');
+  const readOnly = isReadOnly(unit);
   const reading = ctx.mode === 'sin-audio' || readOnly;
   const options = shuffle([unit, ...distractors(unit, ctx)]);
   const start = performance.now();
