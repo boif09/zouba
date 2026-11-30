@@ -1,5 +1,5 @@
 // Ejecuta una sesión: plan → ejercicios → registro local + outbox (docs/design/03 §4).
-import { el, mount, shuffle } from './ui.js';
+import { el, mount, shuffle, cat, flame, cheer, confetti } from './ui.js';
 import { planSession, stateKey, isIntroduced, unitState } from '../../shared/planner.js';
 import { applyReview, isLearningLog } from '../../shared/srs.js';
 import { interleave } from '../../shared/sequence.js';
@@ -102,12 +102,18 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
   const bar = el('i', { style: 'width:0%' });
   const streakChip = el('span', { class: 'streak', hidden: true });
   let streak = 0;
+  const streakNum = el('span');
+  streakChip.append(flame(), streakNum);
   const score = (good) => {
     streak = good ? streak + 1 : 0;
     stats.bestStreak = Math.max(stats.bestStreak || 0, streak);
     streakChip.hidden = streak < 2;
-    streakChip.textContent = `racha ${streak}`;
-    if (streak >= 2 && good) { streakChip.classList.remove('bump'); void streakChip.offsetWidth; streakChip.classList.add('bump'); }
+    streakNum.textContent = String(streak);
+    if (!good) return;
+    // Cada acierto se celebra; cada 5 seguidos, confeti.
+    cheer(streak >= 5 && streak % 5 === 0 ? `¡${streak} seguidos!` : undefined);
+    if (streak >= 5 && streak % 5 === 0) confetti();
+    if (streak >= 2) { streakChip.classList.remove('bump'); void streakChip.offsetWidth; streakChip.classList.add('bump'); }
   };
   ctx.onScore = score;
   const stage = el('div', { class: 'stage' });
@@ -229,16 +235,18 @@ async function autoPassMissions(app) {
 // Resumen final en términos de viaje.
 export function summaryView(app, stats, onAgain, onHome) {
   const learned = stats.learned.map((id) => app.content.index.units.get(id)).filter(Boolean);
-  return el('div', { class: 'card stack' },
-    el('h2', {}, '¡Hecho!'),
+  setTimeout(() => confetti(48), 150);
+  return el('div', { class: 'card stack summary' },
+    cat('joy', { big: true }),
+    el('h2', {}, '¡Sesión completada!'),
     learned.length
-      ? el('div', {}, el('p', {}, 'Hoy has conocido:'), el('ul', {}, learned.map((u) => el('li', {}, el('span', { class: 'zh small' }, u.zh), ` — ${u.es}`))))
+      ? el('div', {}, el('p', {}, 'Hoy habéis conocido:'), el('ul', {}, learned.map((u) => el('li', {}, el('span', { class: 'zh small' }, u.zh), ` ${u.es}`))))
       : el('p', {}, 'Hoy ha tocado repasar. Lo que repasas a tiempo ya no se olvida.'),
     stats.firstRecalls ? el('p', { class: 'small' }, `De lo de ayer has recordado ${stats.firstRecallsOk} de ${stats.firstRecalls}.`) : null,
     learned.length ? el('p', { class: 'muted small' }, 'Mañana te preguntaré por lo de hoy, sin pistas.') : null,
     stats.reviews ? el('p', { class: 'muted small' }, `${stats.correct} de ${stats.reviews} repasos a la primera.`) : null,
     stats.bestStreak >= 3 ? el('p', { class: 'small' }, `Mejor racha: ${stats.bestStreak} seguidos.`) : null,
-    el('div', { class: 'row' },
-      el('button', { class: 'btn primary', onclick: onAgain }, '¿Otra ronda?'),
-      el('button', { class: 'btn', onclick: onHome }, 'Volver')));
+    el('div', { class: 'stack' },
+      el('button', { class: 'btn primary big block', onclick: onAgain }, '¿Otra ronda?'),
+      el('button', { class: 'btn block', onclick: onHome }, 'Volver al inicio')));
 }

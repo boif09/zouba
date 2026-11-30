@@ -121,6 +121,11 @@ export function createApp(options = {}) {
     ['GET', '/state', ({ user, query }) => [200, repo.getState(user, Number.parseInt(query.get('since') ?? '0', 10))]],
     ['POST', '/sync', ({ user, body }) => [200, repo.sync(user, body)]],
     ['GET', '/export', ({ user }) => [200, repo.exportUser(user)]],
+    // Borra todo el progreso. Pide una confirmación explícita en el cuerpo para que no se dispare por error.
+    ['POST', '/reset', ({ user, body }) => {
+      if (body.confirm !== 'empezar-de-cero') throw new HttpError(400, 'Falta la confirmación para borrar el progreso.');
+      return [200, repo.resetProgress(user)];
+    }],
   ];
 
   async function handleApi(req, res, route, query) {

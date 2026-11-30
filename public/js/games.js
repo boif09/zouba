@@ -71,7 +71,7 @@ export async function monta(root, unit, ctx, { log = true } = {}) {
   const trayEl = el('div', { class: 'tray' }, pieces);
   const area = el('div', { class: 'game-bottom' }, trayEl);
   mount(root, el('div', { class: 'game-screen' },
-    el('p', { class: 'kicker' }, 'Monta la palabra'),
+    el('p', { class: 'kicker tag-game' }, 'Monta la palabra'),
     el('h2', { class: 'ask' }, `«${unit.es}»`),
     slots, area));
 
@@ -141,9 +141,15 @@ export const pairsPool = (ctx) => {
 };
 
 export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore } = {}) {
-  const pool = shuffle(pairsPool(ctx));
+  // Primero lo que no salió en las últimas rondas; lo reciente, al final de la cola.
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem('zouba.parejas.recent')) || []; } catch { /* sin almacenamiento */ }
+  const all = shuffle(pairsPool(ctx));
+  const pool = [...all.filter((u) => !recent.includes(u.id)), ...all.filter((u) => recent.includes(u.id))];
+  const used = [];
   const N = 4;
   let left = pool.splice(0, N);
+  used.push(...left.map((u) => u.id));
   let right = shuffle(left);
   let t = seconds;
   let matched = 0;
@@ -153,7 +159,7 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
   const board = el('div', { class: 'pairs' });
   const counter = el('span', { class: 'chip' }, '0 parejas');
   mount(root,
-    el('div', { class: 'row between' }, el('p', { class: 'kicker' }, 'Contrarreloj de parejas'), counter),
+    el('div', { class: 'row between' }, el('p', { class: 'kicker tag-game' }, 'Contrarreloj'), counter),
     el('div', { class: 'timebar' }, bar),
     el('p', { class: 'prompt' }, 'Une cada carácter con su significado.'),
     board);
@@ -161,15 +167,18 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
   const cardB = (u) => el('button', { class: 'pcard new', onclick: (e) => tap('b', u, e.currentTarget) },
     el('span', {}, pinyinNode(u.pyd || u.py, { py: u.py }), el('span', { class: 'es' }, u.es)));
   const cells = [];
+  // Casilla vacía cuando ya no quedan palabras nuevas en esta ronda.
+  const blank = () => el('div', { class: 'pcard empty', 'aria-hidden': 'true' });
   const render = (i) => {
-    const a = cardA(left[i]);
-    const b = cardB(right[i]);
+    const a = left[i] ? cardA(left[i]) : blank();
+    const b = right[i] ? cardB(right[i]) : blank();
     if (cells[i]) { cells[i].a.replaceWith(a); cells[i].b.replaceWith(b); } else board.append(a, b);
     cells[i] = { a, b };
   };
   left.forEach((_, i) => render(i));
 
   let resolve;
+  let allDone = false;
   const over = new Promise((r) => (resolve = r));
   const timer = setInterval(() => {
     t = Math.max(0, t - 0.25);
@@ -200,14 +209,22 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
       b.node.disabled = true;
       setTimeout(() => {
         // Entra una pareja nueva: el carácter en el hueco libre, el significado en un sitio al azar.
+        // Lo acertado no vuelve en esta ronda: entra una palabra nueva o queda el hueco vacío.
         const ia = left.indexOf(a.u);
         const ib = right.indexOf(b.u);
         if (ia < 0 || ib < 0) return;
-        const next = pool.shift() ?? shuffle(pairsPool(ctx).filter((x) => !left.includes(x)))[0];
-        if (!next) return;
-        pool.push(a.u);
+        const next = pool.shift();
+        if (!next) {
+          left[ia] = null;
+          right[ib] = null;
+          render(ia);
+          if (ib !== ia) render(ib);
+          if (left.every((x) => x === null)) { allDone = true; clearInterval(timer); resolve(); }
+          return;
+        }
         left[ia] = next;
-        // Nunca en la misma fila que su carácter: sería regalarla.
+        used.push(next.id);
+        // Nunca en la misma fila que su carácter (sería regalarla), salvo que no haya otra.
         const others = [...Array(N).keys()].filter((x) => x !== ia);
         const swap = others[Math.floor(Math.random() * others.length)];
         right[ib] = right[swap];
@@ -226,9 +243,10 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
   }
 
   await over;
+  try { localStorage.setItem('zouba.parejas.recent', JSON.stringify(used.slice(-24))); } catch { /* sin almacenamiento */ }
   const { btn, done } = nextButton();
   mount(root, el('div', { class: 'result-card' },
-    el('p', { class: 'kicker' }, '¡Tiempo!'),
+    el('p', { class: 'kicker tag-game' }, allDone ? '¡Las has hecho todas!' : '¡Tiempo!'),
     el('div', { class: 'big-number' }, String(matched)),
     el('p', { class: 'muted' }, `parejas · ${misses} ${misses === 1 ? 'fallo' : 'fallos'}`)), btn);
   await done;
@@ -279,7 +297,7 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
 
   const ask = el('h2', { class: 'ask' });
   const toast = el('div', { class: 'toast' }, el('span', { class: 'muted small' }, 'Toca un cartel. Si te equivocas, te digo qué pone.'));
-  mount(root, el('p', { class: 'kicker' }, 'Carteles en el aeropuerto'), ask, el('div', { class: 'scene' }, scene), toast);
+  mount(root, el('p', { class: 'kicker tag-game' }, 'Carteles del aeropuerto'), ask, el('div', { class: 'scene' }, scene), toast);
 
   const results = [];
   let current = null;

@@ -172,3 +172,40 @@ test('el encuentro del día 0 se guarda pero no cuenta como repaso: la tarjeta n
   assert.equal(st.card.reps, 1);
   assert.equal(st.introduced_at, '2026-12-01T10:00:00.000Z');
 });
+
+test('empezar de cero borra todo el progreso de esa persona y solo con confirmación', async (t) => {
+  const db = openDatabase({ dbPath: ':memory:' });
+  const mk = async (devUser) => {
+    const { server } = createApp({ db, auth: { devUser, allowedUsers: ['xavi', 'judit'] }, now: FIXED_NOW });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    t.after(() => new Promise((r) => server.close(r)));
+    const base = `http://127.0.0.1:${server.address().port}/api`;
+    return async (method, path, body) => {
+      const res = await fetch(base + path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+      return { status: res.status, body: await res.json() };
+    };
+  };
+  const xavi = await mk('xavi');
+  const judit = await mk('judit');
+  const at = '2026-12-05T10:00:00.000Z';
+  const sessionId = randomUUID();
+  await xavi('POST', '/sync', {
+    owner: 'xavi', deviceId: 'device-aaaa-1111', reviews: [review('w.nihao', 'L', 3, at, { sessionId })],
+    sessions: [{ id: sessionId, startedAt: at, endedAt: at, mode: 'voz', kind: 'daily' }],
+    missions: [{ id: randomUUID(), missionId: 'm0.cortesia', status: 'passed', score: 1, at, stamps: ['stamp.m0.cortesia'] }],
+  });
+  await judit('POST', '/sync', { owner: 'judit', deviceId: 'device-bbbb-2222', reviews: [review('w.nihao', 'L', 3, at)] });
+  const revBefore = (await xavi('GET', '/state')).body.userRev;
+
+  assert.equal((await xavi('POST', '/reset', {})).status, 400, 'sin confirmación no borra');
+  assert.equal((await xavi('GET', '/state')).body.state.length, 1);
+
+  const reset = await xavi('POST', '/reset', { confirm: 'empezar-de-cero' });
+  assert.equal(reset.status, 200);
+  assert.ok(reset.body.userRev > revBefore, 'la revisión nunca retrocede');
+  const ex = (await xavi('GET', '/export')).body;
+  assert.equal(ex.reviews.length, 0);
+  assert.equal(ex.sessions.length, 0);
+  assert.equal(ex.state.length + ex.missions.length + ex.stamps.length, 0);
+  assert.equal((await judit('GET', '/export')).body.reviews.length, 1, 'el progreso de la otra persona sigue intacto');
+});

@@ -97,3 +97,50 @@ export const shuffle = (list, rnd = Math.random) => {
 };
 
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ── Mascota y celebraciones (diseño «mercado de Yunnan») ─────────────────────
+// SVG estáticos y de confianza: se parsean como imagen, no como HTML.
+const svgFrom = (markup) => document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true);
+
+const CAT_FACES = {
+  happy: '<circle cx="24" cy="30" r="3.4" fill="#1E2433"/><circle cx="40" cy="30" r="3.4" fill="#1E2433"/><path d="M29 37 q3 3 6 0" stroke="#1E2433" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  joy: '<path d="M20 30 q4 -5 8 0 M36 30 q4 -5 8 0" stroke="#1E2433" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M26 37 q6 7 12 0" stroke="#1E2433" stroke-width="2.4" fill="#E9488A" stroke-linecap="round"/>',
+  calm: '<path d="M20 31 h8 M36 31 h8" stroke="#1E2433" stroke-width="2.6" stroke-linecap="round"/><path d="M29 38 q3 2 6 0" stroke="#1E2433" stroke-width="2" fill="none" stroke-linecap="round"/>',
+};
+/** El gato 猫老板, mascota de la app. mood: happy | joy | calm */
+export function cat(mood = 'happy', { big = false, label = 'El gato 猫老板' } = {}) {
+  const svg = svgFrom(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="cat${big ? ' big' : ''}" role="img" aria-label="${label}">
+    <path d="M14 22 L18 6 L28 16 Z M50 22 L46 6 L36 16 Z" fill="#F2A541"/><path d="M17 18 L19 10 L24 15 Z M47 18 L45 10 L40 15 Z" fill="#FFB3C8"/>
+    <ellipse cx="32" cy="34" rx="22" ry="20" fill="#F2A541"/><ellipse cx="32" cy="40" rx="13" ry="10" fill="#FFE3B8"/>
+    <path d="M27 12 q5 4 10 0 M24 18 q8 4 16 0" stroke="#D9862A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${CAT_FACES[mood] || CAT_FACES.happy}
+    <path d="M8 34h10M8 39h10M46 34h10M46 39h10" stroke="#C57A1F" stroke-width="1.6"/></svg>`);
+  return svg;
+}
+
+export function flame() {
+  return svgFrom('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#EF4B32"/><path d="M12 12c.5 2 3 3 3 5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-3.5.3 1 .8 1.5 1.5 1.5 0-1.2-.4-2 0-3z" fill="#FFB81F"/></svg>');
+}
+export function glyphBadge() {
+  return svgFrom('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#12A6A8"/><path d="M8 8h8M12 8v9M8 13h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>');
+}
+
+const CONFETTI = ['#EF4B32', '#12A6A8', '#FFB81F', '#35B864', '#E9488A', '#4457C9'];
+export function confetti(count = 36) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = el('div', { class: 'confetti', 'aria-hidden': 'true' });
+  for (let i = 0; i < count; i++) {
+    box.append(el('i', { style: `left:${Math.random() * 100}%; background:${CONFETTI[i % CONFETTI.length]}; animation-delay:${(Math.random() * 0.4).toFixed(2)}s` }));
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 2200);
+}
+
+const CHEERS = ['¡Muy bien!', '¡Eso es!', '¡Genial!', '¡Perfecto!', '太好了!', '加油!'];
+/** Aviso de acierto que sube desde abajo y se va solo (no bloquea). */
+export function cheer(text = CHEERS[Math.floor(Math.random() * CHEERS.length)]) {
+  document.querySelectorAll('.cheer').forEach((c) => c.remove());
+  const node = el('div', { class: 'cheer', role: 'status' }, cat('joy', { label: '' }), text);
+  document.body.append(node);
+  setTimeout(() => node.remove(), 1400);
+}

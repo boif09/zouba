@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Zǒu ba · 走吧</title>
-  <meta name="theme-color" content="#F3EAD8">
+  <meta name="theme-color" content="#FFF7EA">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="fonts/fonts.css">
@@ -15,17 +15,18 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#/"><span class="brand-zh">走吧</span> <span class="brand-py">Zǒu ba</span></a>
-    <nav class="tabs" aria-label="Secciones">
-      <a href="#/" data-tab="home">Hoy</a>
-      <a href="#/mapa" data-tab="map">Viaje</a>
-      <a href="#/guia" data-tab="guide">Guía</a>
-      <a href="#/cajon" data-tab="drawer">Cajón</a>
-      <a href="#/ajustes" data-tab="settings" aria-label="Ajustes">⚙︎</a>
-    </nav>
+    <div class="top-stats" id="top-stats" aria-live="polite"></div>
   </header>
   <div id="banner" class="banner" hidden></div>
   <main id="view" class="view" tabindex="-1">
     <p class="muted center">Cargando…</p>
   </main>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#/" data-tab="home"><i aria-hidden="true">走</i>Hoy</a>
+    <a href="#/mapa" data-tab="map"><i aria-hidden="true">图</i>Viaje</a>
+    <a href="#/cajon" data-tab="drawer"><i aria-hidden="true">字</i>Cajón</a>
+    <a href="#/guia" data-tab="guide"><i aria-hidden="true">书</i>Guía</a>
+    <a href="#/ajustes" data-tab="settings"><i aria-hidden="true">设</i>Ajustes</a>
+  </nav>
 </body>
 </html>

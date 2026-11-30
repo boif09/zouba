@@ -1,9 +1,9 @@
 // Arranque y pantallas de Zǒu ba.
 import { api, SessionExpiredError, OfflineError } from './api.js';
-import { el, mount, pinyinNode, showBanner, hanziFigure, shuffle } from './ui.js';
+import { el, mount, pinyinNode, showBanner, hanziFigure, shuffle, cat, flame, glyphBadge, confetti } from './ui.js';
 import { loadContent, stageMediaPaths } from './content.js';
 import { play, stopAudio } from './audio.js';
-import { kvGet, kvSet, loadStates } from './store/idb.js';
+import { kvGet, kvSet, loadStates, clearOwner } from './store/idb.js';
 import { configureSync, flush, pull, onSyncChange, syncStatus } from './store/sync.js';
 import { runSession, summaryView } from './session.js';
 import * as games from './games.js';
@@ -99,6 +99,7 @@ function route() {
   const tab = { '#/': 'home', '#/sesion': 'home', '#/juego': 'home', '#/mapa': 'map', '#/guia': 'guide', '#/cajon': 'drawer', '#/ajustes': 'settings' }[hash];
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   (routes[hash] || home)();
+  updateTopStats();
   view.focus({ preventScroll: true });
 }
 
@@ -107,7 +108,8 @@ async function home() {
   const recent = await kvGet(app.user, 'recentSessions', []);
   const week = weekDays(recent);
   const done = week.filter((d) => d.done).length;
-  const mission = currentMission(app.content.index, app.missions);
+  const { index } = app.content;
+  const mission = currentMission(index, app.missions);
   let mode = app.settings.defaultMode;
   const modeButtons = [['voz', 'Puedo hablar'], ['silencio', 'No puedo hablar'], ['sin-audio', 'Sin audio']].map(([value, label]) =>
     el('button', { 'aria-pressed': String(value === mode), onclick: (e) => {
@@ -115,29 +117,102 @@ async function home() {
       modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
     } }, label));
   const greeting = new Date().getHours() < 14 ? '早上好' : '你好';
+  // Lo que dice el gato: lo de ayer manda («¿os acordáis?»); si no, ánimo para seguir.
+  const today = localDayOf(new Date());
+  const yesterdayCount = [...app.states.values()].filter((st) => st.card.reps === 0 && st.introduced_at && localDayOf(new Date(st.introduced_at)) !== today).length;
+  const line = yesterdayCount ? `Ayer conocisteis ${yesterdayCount} ${yesterdayCount === 1 ? 'cosa nueva' : 'cosas nuevas'}: ¿os acordáis?`
+    : app.states.size ? '¿Seguimos? Hoy toca repasar y algo nuevo.' : '¡Bienvenidos! Empezamos por los sonidos del chino.';
+  const learned = mission ? mission.units.filter((id) => isIntroduced(app.states, id)).length : 0;
+  const pct = mission?.units.length ? Math.round((learned / mission.units.length) * 100) : 0;
+
   mount(view,
-    el('h1', {}, el('span', { class: 'zh small' }, greeting), ' ', app.settings.displayName || ''),
-    el('div', { class: 'card' },
-      el('div', { class: 'row between' }, el('strong', {}, 'Esta semana'), el('span', { class: 'muted small' }, `${done} de ${app.settings.weekGoal} días`)),
-      el('div', { class: 'week' }, week.map((d) => el('div', { class: `day${d.done ? ' done' : ''}${d.today ? ' today' : ''}`, title: d.day }, 'LMXJVSD'[week.indexOf(d)])))),
-    el('div', { class: 'card' },
-      mission ? el('span', { class: 'chip' }, `Etapa ${mission.stage} · ${app.content.stages.find((s) => s.stage === mission.stage)?.title_es ?? ''}`) : null,
-      el('h2', { style: 'margin:10px 0 4px' }, mission ? mission.title_es : '¡Has completado todo lo disponible!'),
-      mission ? el('p', { class: 'muted', style: 'margin-top:0' }, mission.cando_es) : null,
+    el('div', { class: 'hello' }, cat(yesterdayCount ? 'happy' : 'joy'),
+      el('div', { class: 'say' }, el('span', { class: 'zh' }, greeting), `${app.settings.displayName ? `, ${app.settings.displayName}` : ''}. ${line}`)),
+    el('div', { class: 'next' },
+      mission ? el('span', { class: 'chip' }, `Etapa ${mission.stage} · ${app.content.stages.find((st) => st.stage === mission.stage)?.title_es ?? ''}`) : null,
+      el('h2', {}, mission ? mission.title_es : '¡Lo habéis completado todo!'),
+      mission ? el('p', {}, mission.cando_es) : null,
       el('div', { class: 'segmented', role: 'group', 'aria-label': 'Cómo vas a practicar' }, modeButtons),
-      el('p'),
-      el('button', { class: 'btn primary block', onclick: () => { app.pendingMode = mode; location.hash = '#/sesion'; } }, `Empezar · ${app.settings.minutes} min`)),
+      el('div', { class: 'go' }, progressRing(pct),
+        el('button', { class: 'btn big', onclick: () => { app.pendingMode = mode; location.hash = '#/sesion'; } }, `Empezar · ${app.settings.minutes} min`))),
+    missionPath(mission),
     gamesCard(),
-    el('div', { class: 'card row between' },
-      el('div', {}, el('div', { class: 'stat' }, String(usefulCount(app.states))), el('div', { class: 'muted small' }, 'frases que ya podrías usar en China')),
-      el('div', { class: 'muted small', style: 'text-align:right' }, syncStatus.pending ? `${syncStatus.pending} pendientes de guardar` : 'Todo guardado')));
+    el('div', { class: 'mini-stats' },
+      el('div', { class: 'mini-stat', style: '--c:var(--berry);--cd:var(--berry-d)' }, el('b', {}, String(usefulCount(app.states))), el('span', {}, 'frases que ya podríais usar en China')),
+      el('div', { class: 'mini-stat', style: '--c:var(--indigo);--cd:var(--indigo-d)' }, el('b', {}, `${done}/${app.settings.weekGoal}`), el('span', {}, 'días de práctica esta semana'))),
+    el('p', { class: 'muted small center' }, syncStatus.pending ? `${syncStatus.pending} respuestas pendientes de guardar` : 'Todo guardado'));
+}
+
+const localDayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const svgNode = (tag, attrs = {}) => {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  return n;
+};
+
+// Anillo de progreso de la misión.
+function progressRing(pct) {
+  const svg = svgNode('svg', { viewBox: '0 0 58 58', class: 'ring', role: 'img', 'aria-label': `${pct} % de la misión` });
+  const C = 2 * Math.PI * 23;
+  svg.append(svgNode('circle', { cx: 29, cy: 29, r: 23, stroke: 'rgba(255,255,255,.3)', 'stroke-width': 8, fill: 'none' }),
+    svgNode('circle', { cx: 29, cy: 29, r: 23, stroke: '#FFB81F', 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': C, 'stroke-dashoffset': C * (1 - pct / 100), transform: 'rotate(-90 29 29)' }));
+  const t = svgNode('text', { x: 29, y: 34, 'text-anchor': 'middle', 'font-family': 'Baloo 2, sans-serif', 'font-weight': 800, 'font-size': 15, fill: '#fff' });
+  t.textContent = `${pct}%`;
+  svg.append(t);
+  return svg;
+}
+
+// Camino de las misiones de la etapa actual: superada (verde con ✓), ahora (botando), por llegar (gris).
+const PATH_COLORS = [['var(--jade)', 'var(--jade-d)'], ['var(--chili)', 'var(--chili-d)'], ['var(--lake)', 'var(--lake-d)'], ['var(--berry)', 'var(--berry-d)'], ['var(--indigo)', 'var(--indigo-d)']];
+const PATH_X = [50, 26, 72, 32, 66, 42];
+function missionPath(current) {
+  const { index } = app.content;
+  const stage = current?.stage ?? index.missions[index.missions.length - 1]?.stage;
+  const list = index.missions.filter((m) => m.stage === stage);
+  if (!list.length) return null;
+  const step = 104;
+  const height = (list.length - 1) * step + 110;
+  const trail = svgNode('svg', { class: 'trail', viewBox: `0 0 100 ${height}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  const d = list.map((_, i) => `${i ? 'L' : 'M'} ${PATH_X[i % PATH_X.length]} ${i * step + 40}`).join(' ');
+  trail.append(svgNode('path', { d, stroke: '#E6D9C2', 'stroke-width': 10, fill: 'none', 'stroke-dasharray': '2 18', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }));
+  const nodes = list.flatMap((m, i) => {
+    const passed = app.missions[m.id]?.status === 'passed';
+    const now = m.id === current?.id;
+    const firstUnit = m.units.map((id) => index.units.get(id)).find(Boolean);
+    const glyph = firstUnit ? [...firstUnit.zh.replace(/[\p{P}\s]/gu, '')][0] : ['声', '谢', '慢', '数'][i % 4];
+    const [c, cd] = PATH_COLORS[i % PATH_COLORS.length];
+    const x = PATH_X[i % PATH_X.length];
+    const top = i * step + 4;
+    return [
+      el('button', { class: `node${passed ? '' : now ? ' now' : ' lock'}`, style: `left:${x}%; top:${top}px;${passed || now ? ` --c:${c}; --cd:${cd}` : ''}`, 'aria-label': `${m.title_es}${passed ? ' (superada)' : now ? ' (ahora)' : ''}`, onclick: () => { location.hash = '#/mapa'; } },
+        glyph, passed ? el('span', { class: 'done' }, '✓') : null),
+      el('span', { class: 'node-label', style: `left:${x}%; top:${top + 82}px` }, m.title_es),
+    ];
+  });
+  return el('div', { class: 'path', style: `height:${height}px` }, trail, ...nodes);
+}
+
+// Barra superior: racha de días seguidos y caracteres ilustrados conocidos.
+async function updateTopStats() {
+  const box = document.getElementById('top-stats');
+  if (!box || !app.content || !app.user) return;
+  const recent = await kvGet(app.user, 'recentSessions', []);
+  const days = new Set(recent.map((x) => localDayOf(new Date(x.started_at ?? x.startedAt))));
+  let streak = 0;
+  const d = new Date();
+  if (!days.has(localDayOf(d))) d.setDate(d.getDate() - 1); // la racha sigue viva hasta que acabe hoy
+  while (days.has(localDayOf(d))) { streak += 1; d.setDate(d.getDate() - 1); }
+  const known = [...app.content.index.units.values()].filter((u) => u.img && isIntroduced(app.states, u.id)).length;
+  mount(box,
+    el('span', { class: 'top-stat', title: 'Días seguidos practicando', 'aria-label': `Racha: ${streak} días` }, flame(), String(streak)),
+    el('span', { class: 'top-stat', title: 'Caracteres ilustrados que conocéis', 'aria-label': `${known} caracteres conocidos` }, glyphBadge(), String(known)));
 }
 
 // ── Juegos libres: con lo que ya conocéis y sin tocar la programación de repasos ──
 const FREE_GAMES = [
-  { id: 'monta', title: 'Monta el carácter', img: 'b.xiu', items: () => [...app.content.index.units.values()].filter((u) => app.ctx.isKnown(u.id) && games.canMonta(u, app.ctx)), min: 1, lock: 'Se desbloquea al conocer palabras hechas de piezas, como 出口.' },
-  { id: 'parejas', title: 'Contrarreloj de parejas', img: 'b.huo', items: () => games.pairsPool(app.ctx), min: 6, lock: 'Se desbloquea al conocer 6 palabras o caracteres.' },
-  { id: 'carteles', title: 'Carteles en el aeropuerto', img: 'b.men', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 出口.' },
+  { id: 'monta', title: 'Monta el carácter', img: 'b.xiu', color: '--c:var(--berry);--cd:var(--berry-d)', items: () => [...app.content.index.units.values()].filter((u) => app.ctx.isKnown(u.id) && games.canMonta(u, app.ctx)), min: 1, lock: 'Se desbloquea al conocer palabras hechas de piezas, como 出口.' },
+  { id: 'parejas', title: 'Contrarreloj de parejas', img: 'b.huo', color: '--c:var(--sun);--cd:var(--sun-d);color:#4A2E00', items: () => games.pairsPool(app.ctx), min: 6, lock: 'Se desbloquea al conocer 6 palabras o caracteres.' },
+  { id: 'carteles', title: 'Carteles del aeropuerto', img: 'b.men', color: '--c:var(--lake);--cd:var(--lake-d)', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 出口.' },
 ];
 function gamesCard() {
   return el('div', { class: 'card' },
@@ -146,9 +221,9 @@ function gamesCard() {
     el('div', { class: 'game-list' }, FREE_GAMES.map((g) => {
       const open = g.items().length >= g.min;
       const pic = app.content.index.units.get(g.img);
-      return el('button', { class: `game-link${open ? '' : ' locked'}`, disabled: !open, onclick: () => { app.pendingGame = g.id; location.hash = '#/juego'; } },
+      return el('button', { class: `game-link${open ? '' : ' locked'}`, style: g.color, disabled: !open, title: open ? g.title : g.lock, onclick: () => { app.pendingGame = g.id; location.hash = '#/juego'; } },
         pic?.img ? hanziFigure(pic, { mini: true, strokes: 0.3, label: '' }) : null,
-        el('span', {}, el('strong', {}, g.title), open ? null : el('small', { class: 'muted' }, g.lock)));
+        el('span', {}, g.title, open ? null : el('small', {}, 'Por desbloquear')));
     })));
 }
 async function freeGame() {
@@ -193,6 +268,7 @@ async function session() {
     const { stats } = await runSession(view, app, { mode: app.pendingMode });
     document.body.classList.remove('playing');
     mount(view, summaryView(app, stats, () => { app.busy = false; session(); }, () => { location.hash = '#/'; }));
+    updateTopStats();
   } catch (error) {
     console.error(error);
     mount(view, el('div', { class: 'card' }, el('p', {}, 'Algo ha fallado en la sesión. Lo que has hecho hasta ahora está guardado.'),
@@ -333,12 +409,12 @@ function settings() {
   const minutes = select('minutes', [[5, '5 minutos'], [7, '7 minutos'], [10, '10 minutos'], [15, '15 minutos']], app.settings.minutes);
   const weekGoal = select('weekGoal', [1, 2, 3, 4, 5, 6, 7].map((n) => [n, `${n} días a la semana`]), app.settings.weekGoal);
   const defaultMode = select('defaultMode', [['voz', 'Puedo hablar'], ['silencio', 'No puedo hablar'], ['sin-audio', 'Sin audio']], app.settings.defaultMode);
-  const theme = select('theme', [['auto', 'Tema automático'], ['light', 'Claro'], ['dark', 'Oscuro']], localStorage.getItem('zouba.theme') || 'auto');
+  const theme = select('theme', [['light', 'Tema claro (de colores)'], ['dark', 'Tema oscuro']], localStorage.getItem('zouba.theme') === 'dark' ? 'dark' : 'light');
   const status = el('p', { class: 'muted small' });
   const save = async () => {
     const body = { minutes: Number(minutes.value), weekGoal: Number(weekGoal.value), defaultMode: defaultMode.value };
     localStorage.setItem('zouba.theme', theme.value);
-    if (theme.value === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme.value;
+    if (theme.value === 'dark') document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
     app.settings = { ...app.settings, ...body };
     await kvSet(app.user, 'settings', app.settings);
     try {
@@ -378,7 +454,39 @@ function settings() {
       el('button', { class: 'btn', onclick: download }, 'Descargar audios y dibujos')),
     el('div', { class: 'card stack' }, el('h2', {}, 'Tus datos'),
       el('p', { class: 'muted small' }, `Usuario: ${app.user}. Respuestas pendientes de guardar: ${syncStatus.pending}.`),
-      el('a', { class: 'btn', href: 'api/export', download: `zouba-${app.user}.json` }, 'Exportar mi progreso')));
+      el('a', { class: 'btn', href: 'api/export', download: `zouba-${app.user}.json` }, 'Exportar mi progreso')),
+    resetCard());
+}
+
+// «Empezar de cero»: borra todo lo aprendido (en el servidor y en este móvil). Pide confirmarlo.
+function resetCard() {
+  const box = el('div', { class: 'stack' });
+  const status = el('p', { class: 'muted small' });
+  const ask = () => mount(box,
+    el('p', { class: 'small' }, el('strong', {}, '¿Seguro? '), 'Se borra todo tu progreso: lo aprendido, los repasos programados, las misiones y los sellos. Tus ajustes se quedan. No se puede deshacer.'),
+    el('div', { class: 'row' },
+      el('button', { class: 'btn danger', onclick: run }, 'Sí, borrar todo'),
+      el('button', { class: 'btn ghost', onclick: idle }, 'Cancelar')),
+    status);
+  const idle = () => mount(box,
+    el('p', { class: 'muted small' }, 'Si estabais probando la app y queréis empezar a aprender de verdad, podéis borrarlo todo y empezar desde la primera lección.'),
+    el('button', { class: 'btn', onclick: ask }, 'Empezar de cero'));
+  async function run() {
+    status.textContent = 'Borrando…';
+    try {
+      await clearOwner(app.user); // primero la cola local: así nada antiguo vuelve a subirse
+      await api('POST', '/reset', { confirm: 'empezar-de-cero' });
+      await clearOwner(app.user);
+      app.states = new Map();
+      app.missions = {};
+      location.hash = '#/';
+      showBanner('Progreso borrado. Empezáis de cero.');
+    } catch (error) {
+      status.textContent = error instanceof OfflineError ? 'Necesitas conexión para borrar el progreso también en el servidor.' : `No se ha podido borrar: ${error.message}`;
+    }
+  }
+  idle();
+  return el('div', { class: 'card stack' }, el('h2', {}, 'Empezar de cero'), box);
 }
 
 boot();

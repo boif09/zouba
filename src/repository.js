@@ -246,5 +246,18 @@ export function createRepository(db, { now = () => new Date() } = {}) {
     };
   }
 
-  return { ensureUser, updateSettings, sync, getState, exportUser };
+  // «Empezar de cero»: borra todo el progreso de la persona (respuestas, estado, sesiones, misiones
+  // y sellos). Se conservan el usuario y sus ajustes, y user_rev no retrocede: así ningún móvil
+  // confunde un estado viejo con uno nuevo.
+  const PROGRESS_TABLES = ['review_log', 'skill_state', 'sessions', 'mission_progress', 'mission_events', 'stamps'];
+  const resetStmts = PROGRESS_TABLES.map((t) => db.prepare(`DELETE FROM ${t} WHERE user_id = ?`));
+  function resetProgress(user) {
+    return transaction(db, () => {
+      const deleted = {};
+      PROGRESS_TABLES.forEach((t, i) => { deleted[t] = Number(resetStmts[i].run(user.id).changes); });
+      return { reset: true, deleted, userRev: nextRev(user.id) };
+    });
+  }
+
+  return { ensureUser, updateSettings, sync, getState, exportUser, resetProgress };
 }

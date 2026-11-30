@@ -100,3 +100,18 @@ export async function outboxMarkError(id, error) {
   if (item) store.put({ ...item, error });
   return done(tx);
 }
+
+// «Empezar de cero»: borra el progreso local de una persona (estado, cola y datos guardados),
+// salvo las claves indicadas (por defecto, sus ajustes).
+export async function clearOwner(owner, { keep = ['settings'] } = {}) {
+  const db = await open();
+  const tx = db.transaction(['kv', 'state', 'outbox'], 'readwrite');
+  const range = IDBKeyRange.bound(`${owner}|`, `${owner}|￿`);
+  tx.objectStore('state').delete(range);
+  const kv = tx.objectStore('kv');
+  const keys = await request(kv.getAllKeys(range));
+  for (const key of keys) if (!keep.includes(String(key).slice(owner.length + 1))) kv.delete(key);
+  const outbox = tx.objectStore('outbox');
+  for (const id of await request(outbox.index('owner').getAllKeys(owner))) outbox.delete(id);
+  return done(tx);
+}

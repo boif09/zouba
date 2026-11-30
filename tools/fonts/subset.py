@@ -1,6 +1,6 @@
 """Genera las fuentes autoalojadas de la app en public/fonts (estilo A, docs/design/07 §5).
 
-- Fraunces (títulos y pinyin) y Nunito Sans (texto): latín + latín extendido (tonos del pinyin).
+- Baloo 2 (títulos), Nunito (texto) y Noto Sans (pinyin): latín + latín extendido (tonos del pinyin).
 - Noto Serif SC (caracteres chinos): completa pesa decenas de MB, así que se recorta a los caracteres
   que usa el curso (content/src y la interfaz). Fontsource la reparte en trozos por rango Unicode;
   se recorta cada trozo útil y se declara con su unicode-range, así el navegador baja solo lo que necesita.
@@ -20,8 +20,9 @@ from fontTools import subset
 ROOT = Path(__file__).resolve().parents[2]
 FS = ROOT / "node_modules" / "@fontsource"
 OUT = ROOT / "public" / "fonts"
-HAN_WEIGHT = 700
-LATIN = {"fraunces": ("Fraunces", [600, 700]), "nunito-sans": ("Nunito Sans", [400, 600, 700])}
+HAN_WEIGHT = 900
+LATIN = {"baloo-2": ("Baloo 2", [700, 800]), "nunito": ("Nunito", [600, 700, 800])}
+PINYIN = ("noto-sans", 800)  # Noto Sans tiene todas las vocales con tono del pinyin
 LATIN_SUBSETS = ("latin", "latin-ext")
 
 FACE = re.compile(r"@font-face\s*{(.*?)}", re.S)
@@ -79,14 +80,13 @@ def main():
                 shutil.copy(FS / pkg / "files" / src, OUT / src)
                 css.append(face(family, w, src, urange))
 
-    # Pinyin: Fraunces y Nunito Sans no tienen todas las vocales con tono (ǎ ǐ ǒ ǚ…), y en la parte latina
-    # de Noto Serif SC la raya de ū/ē sale descolocada. Noto Serif (latín) las tiene todas y casa con los
-    # caracteres. Se declara como familia propia.
-    for src, urange in faces(FS / "noto-serif" / f"{HAN_WEIGHT}.css"):
-        if src in (f"noto-serif-{s}-{HAN_WEIGHT}-normal.woff2" for s in LATIN_SUBSETS):
-            out = src.replace("noto-serif-", "pinyin-")
-            shutil.copy(FS / "noto-serif" / "files" / src, OUT / out)
-            css.append(face("Zouba Pinyin", HAN_WEIGHT, out, urange))
+    # Pinyin: Nunito no tiene todas las vocales con tono (ǐ ǒ ǚ…); Noto Sans sí. Familia propia.
+    pkg, w = PINYIN
+    for src, urange in faces(FS / pkg / f"{w}.css"):
+        if src in (f"{pkg}-{s}-{w}-normal.woff2" for s in LATIN_SUBSETS):
+            out = src.replace(f"{pkg}-", "pinyin-")
+            shutil.copy(FS / pkg / "files" / src, OUT / out)
+            css.append(face("Zouba Pinyin", w, out, urange))
 
     chars = needed_chars()
     cps = {ord(c) for c in chars}

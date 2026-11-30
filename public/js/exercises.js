@@ -110,7 +110,7 @@ export async function intro(root, unit, ctx, { again = false } = {}) {
     } }, 'Ver el carácter dentro');
   }
   mount(root,
-    el('p', { class: 'kicker' }, again ? 'Otra vez, con calma' : 'Nuevo · hoy lo conoces'),
+    el('p', { class: 'kicker tag-new' }, again ? 'Otra vez, con calma' : 'Nuevo'),
     scene ? el('p', { class: 'muted small' }, scene.setting_es) : null,
     figure, toggle ? el('div', { class: 'row', style: 'justify-content:center' }, toggle) : null,
     phraseBlock(unit, { extra: playButtons(unit, { autoplay: ctx.mode !== 'sin-audio' }) }), blocksRow(unit, ctx), lit, note,
@@ -149,7 +149,7 @@ export async function recall(root, unit, ctx, { echo = false, first = false } = 
   const showBtn = el('button', { class: 'btn dark block', onclick: () => reveal() }, 'Ver la respuesta');
   setTimeout(() => showBtn.focus(), 50);
   mount(root,
-    el('p', { class: 'kicker' }, first ? '¿Te acuerdas de ayer?' : echo ? 'Lo has visto hace un momento' : 'Repaso'),
+    el('p', { class: `kicker ${first ? 'tag-yesterday' : echo ? 'tag-echo' : ''}` }, first ? 'De ayer' : echo ? 'Hace un momento' : 'Repaso'),
     el('p', { class: 'prompt' }, '¿Qué significa? Dilo o piénsalo antes de mirar.'),
     figure || el('div', { class: 'paper' }, el('div', { class: 'zh', lang: 'zh-Hans' }, unit.zh)),
     audioOk ? playButtons(unit, { autoplay: true }) : null,
@@ -169,7 +169,7 @@ export async function recall(root, unit, ctx, { echo = false, first = false } = 
   root.append(el('div', { class: 'feedback good' }, phraseBlock(unit), blocksRow(unit, ctx), showNote ? el('p', { class: 'note' }, unit.note) : null));
   root.append(
     el('p', { class: 'small muted' }, hinted ? '¿Cómo te ha ido? Con pista, como mucho cuenta «dudé».' : '¿Cómo te ha ido?'),
-    el('div', { class: 'grades' }, grade('No me salía', 1), grade('Dudé', 2), grade('Lo sabía', 3, 'good')));
+    el('div', { class: 'grades' }, grade('No me salía', 1), grade('Dudé', 2, 'warn'), grade('Lo sabía', 3, 'good')));
   let rating = await picked;
   if (hinted) rating = Math.min(rating, 2);
   return { skill: readOnly ? 'R' : 'L', unitId: unit.id, exercise: echo ? 'echo' : 'recall', rating, detail: { hinted, ms: Math.round(ms) } };
