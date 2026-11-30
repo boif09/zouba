@@ -64,7 +64,7 @@ export const signsClash = (a, b) => (a.sign_avoid || []).includes(b.id) || (b.si
  * Carteles de la escena: los que hay que encontrar (targets) más otros de relleno hasta `max`.
  * No se ponen juntos carteles que responderían a la misma pregunta (厕所 con 男/女: sign_avoid).
  */
-export function cartelesPlan(targets, units, { known = () => true, max = 8, rng = Math.random } = {}) {
+export function cartelesPlan(targets, units, { known = () => true, prefer = () => true, max = 8, rng = Math.random } = {}) {
   const avoid = new Set();
   const clash = (u) => avoid.has(u.id);
   const shown = [];
@@ -79,10 +79,12 @@ export function cartelesPlan(targets, units, { known = () => true, max = 8, rng 
     addAvoid(t);
   }
   const signs = shuffle([...units.values()].filter((u) => u.sign && u.task && !shown.includes(u)), rng);
-  for (const pass of [known, () => true]) {
+  // Relleno: primero carteles de la misma escena (prefer) que ya conocéis, luego de la escena, luego el resto.
+  const passes = [(u) => prefer(u) && known(u.id), (u) => prefer(u), (u) => known(u.id), () => true];
+  for (const pass of passes) {
     for (const u of signs) {
       if (shown.length >= max) break;
-      if (shown.includes(u) || clash(u) || !pass(u.id)) continue;
+      if (shown.includes(u) || clash(u) || !pass(u)) continue;
       shown.push(u);
       addAvoid(u);
     }

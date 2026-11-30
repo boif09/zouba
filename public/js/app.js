@@ -7,6 +7,7 @@ import { kvGet, kvSet, loadStates, clearOwner } from './store/idb.js';
 import { configureSync, flush, pull, onSyncChange, syncStatus } from './store/sync.js';
 import { runSession, summaryView } from './session.js';
 import * as games from './games.js';
+import { signsClash } from '../../shared/games.js';
 import { weekDays, usefulCount, currentMission, isIntroduced, stateKey } from '../../shared/planner.js';
 import { createMatcher } from '../../shared/match.js';
 import { numbersToMarks } from '../../shared/pinyin.js';
@@ -212,7 +213,7 @@ async function updateTopStats() {
 const FREE_GAMES = [
   { id: 'monta', title: 'Monta el carácter', img: 'b.xiu', color: '--c:var(--berry);--cd:var(--berry-d)', items: () => [...app.content.index.units.values()].filter((u) => app.ctx.isKnown(u.id) && games.canMonta(u, app.ctx)), min: 1, lock: 'Se desbloquea al conocer palabras hechas de piezas, como 出口.' },
   { id: 'parejas', title: 'Contrarreloj de parejas', img: 'b.huo', color: '--c:var(--sun);--cd:var(--sun-d);color:#4A2E00', items: () => games.pairsPool(app.ctx), min: 6, lock: 'Se desbloquea al conocer 6 palabras o caracteres.' },
-  { id: 'carteles', title: 'Carteles del aeropuerto', img: 'b.men', color: '--c:var(--lake);--cd:var(--lake-d)', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 出口.' },
+  { id: 'carteles', title: 'Carteles de Kunming', img: 'b.men', color: '--c:var(--lake);--cd:var(--lake-d)', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 出口.' },
 ];
 function gamesCard() {
   return el('div', { class: 'card' },
@@ -247,7 +248,13 @@ async function freeGame() {
   } else if (g.id === 'parejas') {
     await games.parejas(stage, ctx, { seconds: 45, onScore: ctx.onScore });
   } else {
-    await games.carteles(stage, items.slice(0, 5), ctx, { log: false, onScore: ctx.onScore });
+    const byMission = new Map();
+    for (const u of items) byMission.set(u.mission, [...(byMission.get(u.mission) || []), u]);
+    const group = [...byMission.values()].sort((a, b) => b.length - a.length)[Math.floor(Math.random() * Math.min(2, byMission.size))] || items;
+    // Sin carteles que se pisen (餐厅 / 早餐) en la misma partida.
+    const picked = [];
+    for (const u of group) if (picked.length < 4 && !picked.some((o) => signsClash(o, u))) picked.push(u);
+    await games.carteles(stage, picked, ctx, { log: false, onScore: ctx.onScore });
   }
   if (location.hash !== '#/juego') return;
   document.body.classList.remove('playing');

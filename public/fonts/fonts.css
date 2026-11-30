@@ -231,7 +231,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-090.woff2) format('woff2');
-  unicode-range: U+4ebf,U+51b0,U+5237,U+53f3,U+5988,U+5c3e,U+5de6,U+6768,U+6d17,U+706f,U+732b,U+7530,U+8089,U+96f6,U+9910,U+996d,U+9e21;
+  unicode-range: U+4ebf,U+51b0,U+5237,U+5385,U+53f3,U+5988,U+5c3e,U+5de6,U+6768,U+6d17,U+706f,U+732b,U+7530,U+8089,U+96f6,U+9910,U+996d,U+9e21;
 }
 
 @font-face {
@@ -240,7 +240,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-091.woff2) format('woff2');
-  unicode-range: U+4e03,U+4e45,U+4e5d,U+4ed8,U+4f11,U+505c,U+5356,U+554a,U+5757,U+5dee,U+65e9,U+665a,U+6728,U+6bdb,U+725b,U+73ed,U+8d35,U+9000,U+9152,U+949f,U+94c1,U+94f6,U+9986;
+  unicode-range: U+4e03,U+4e45,U+4e5d,U+4ed8,U+4f11,U+505c,U+5356,U+554a,U+5757,U+5dee,U+65e9,U+665a,U+6728,U+6bdb,U+6cb9,U+725b,U+73ed,U+8d35,U+9000,U+9152,U+949f,U+94c1,U+94f6,U+9986;
 }
 
 @font-face {
@@ -258,7 +258,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-093.woff2) format('woff2');
-  unicode-range: U+4e70,U+4e94,U+4ec0,U+513f,U+518d,U+51e0,U+5341,U+5361,U+53ea,U+5417,U+5427,U+5468,U+559c,U+5904,U+592a,U+59cb,U+5b58,U+5b9d,U+5bc6,U+5c71,U+5e08,U+5e2e,U+5e97,U+5f88,U+623f,U+62a4,U+706b,U+7167,U+724c,U+738b,U+73a9,U+7403,U+7537,U+767d,U+7740,U+7bb1,U+7ea6,U+82f1,U+8bed,U+8c03,U+8d70,U+8db3,U+8fbe,U+8fce,U+90a3,U+9a6c;
+  unicode-range: U+4e66,U+4e70,U+4e94,U+4ec0,U+513f,U+518d,U+51e0,U+5341,U+5361,U+53ea,U+5417,U+5427,U+5468,U+559c,U+5904,U+592a,U+59cb,U+5b58,U+5b9d,U+5bc6,U+5c71,U+5e08,U+5e2e,U+5e97,U+5f88,U+623f,U+62a4,U+706b,U+7167,U+724c,U+738b,U+73a9,U+7403,U+7537,U+767d,U+7740,U+7bb1,U+7ea6,U+82f1,U+8bed,U+8c03,U+8d70,U+8db3,U+8fbe,U+8fce,U+90a3,U+9a6c;
 }
 
 @font-face {
@@ -267,7 +267,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-094.woff2) format('woff2');
-  unicode-range: U+4e07,U+4e1c,U+4e24,U+4e48,U+4e50,U+4e8c,U+4eac,U+5143,U+5171,U+5305,U+5317,U+5357,U+53bb,U+53d6,U+53e3,U+5458,U+56db,U+573a,U+5973,U+5c11,U+5c31,U+5e94,U+5f97,U+5feb,U+60f3,U+652f,U+6559,U+6b22,U+6c14,U+6c34,U+6ca1,U+767e,U+76f4,U+7801,U+79cd,U+7a7a,U+7ed9,U+8001,U+897f,U+89c1,U+8d77,U+8f66,U+8f6c,U+90fd,U+91cc,U+91cd,U+91cf,U+ff1f;
+  unicode-range: U+4e07,U+4e1c,U+4e24,U+4e48,U+4e50,U+4e8c,U+4eac,U+5143,U+5171,U+5305,U+5317,U+5357,U+53bb,U+53d6,U+53e3,U+53f0,U+5458,U+56db,U+573a,U+58f0,U+5973,U+5b57,U+5c11,U+5c31,U+5e94,U+5f97,U+5feb,U+603b,U+60f3,U+652f,U+6559,U+6b22,U+6c14,U+6c34,U+6ca1,U+767e,U+76f4,U+7801,U+79cd,U+7a7a,U+7ed9,U+8001,U+897f,U+89c1,U+8bbe,U+8d77,U+8f66,U+8f6c,U+90fd,U+91cc,U+91cd,U+91cf,U+ff1f;
 }
 
 @font-face {
@@ -276,7 +276,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-095.woff2) format('woff2');
-  unicode-range: U+4e09,U+4e0a,U+4e0b,U+4e0d,U+4e2a,U+4e3a,U+4e86,U+4eba,U+4ee5,U+4eec,U+4f1a,U+4f4d,U+4f60,U+4fe1,U+5165,U+5173,U+51fa,U+5206,U+5230,U+529b,U+52a1,U+53cb,U+53d1,U+53ef,U+53f7,U+540e,U+548c,U+56fd,U+56fe,U+5728,U+5730,U+5907,U+591a,U+5927,U+5929,U+597d,U+5b50,U+5b9a,U+5ba2,U+5bb6,U+5bf9,U+5c0f,U+5e74,U+5f00,U+5fae,U+60a8,U+610f,U+6211,U+6240,U+624b,U+63d0,U+6570,U+6587,U+65e0,U+660e,U+662f,U+670d,U+673a,U+6765,U+679c,U+6b21,U+6cd5,U+70ed,U+73b0,U+751f,U+7528,U+7535,U+76f8,U+770b,U+7ad9,U+7cfb,U+7ebf,U+7f8e,U+80fd,U+85cf,U+884c,U+8981,U+89c6,U+8bdd,U+8bf4,U+8bf7,U+8fd8,U+8fd9,U+91d1,U+957f,U+95e8,U+95ee,U+95f4,U+9762,U+9898,U+ff01,U+ff08,U+ff09;
+  unicode-range: U+4e09,U+4e0a,U+4e0b,U+4e0d,U+4e2a,U+4e3a,U+4e86,U+4eba,U+4ee5,U+4eec,U+4f1a,U+4f4d,U+4f60,U+4fe1,U+5165,U+5173,U+51fa,U+5206,U+5230,U+524d,U+529b,U+52a0,U+52a1,U+53cb,U+53d1,U+53ef,U+53f7,U+540e,U+548c,U+56fd,U+56fe,U+5728,U+5730,U+5907,U+591a,U+5927,U+5929,U+597d,U+5b50,U+5b9a,U+5ba2,U+5bb6,U+5bf9,U+5c0f,U+5e74,U+5f00,U+5fae,U+60a8,U+610f,U+6211,U+6240,U+624b,U+63d0,U+6570,U+6587,U+65e0,U+660e,U+662f,U+670d,U+673a,U+6765,U+679c,U+6b21,U+6cd5,U+70ed,U+73b0,U+751f,U+7528,U+7535,U+76f8,U+770b,U+7ad9,U+7cfb,U+7ebf,U+7f8e,U+80fd,U+85cf,U+884c,U+8981,U+89c6,U+8bdd,U+8bf4,U+8bf7,U+8fd8,U+8fd9,U+91d1,U+957f,U+95e8,U+95ee,U+95f4,U+9762,U+9898,U+ff01,U+ff08,U+ff09;
 }
 
 @font-face {

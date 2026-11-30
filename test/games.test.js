@@ -63,3 +63,13 @@ test('layoutSigns: filas dentro del ancho y sin solaparse', () => {
   for (const a of placed) for (const b of placed) if (a !== b && a.y === b.y) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x, 'sin solaparse');
   assert.equal(hanziOf('出租车！').length, 3);
 });
+
+test('cartelesPlan: el relleno prefiere carteles de la misma escena', () => {
+  const m = new Map([
+    unit('h.a', '出口', { sign: true, task: 'a', mission: 'aero' }), unit('h.b', '入口', { sign: true, task: 'b', mission: 'aero' }),
+    unit('h.c', '电梯', { sign: true, task: 'c', mission: 'hotel' }), unit('h.d', '前台', { sign: true, task: 'd', mission: 'hotel' }),
+    unit('h.e', '楼梯', { sign: true, task: 'e', mission: 'hotel' }),
+  ]);
+  const { signs } = cartelesPlan([m.get('h.c')], m, { max: 3, prefer: (u) => u.mission === 'hotel', rng: () => 0.5 });
+  assert.deepEqual(signs.map((u) => u.id).sort(), ['h.c', 'h.d', 'h.e']);
+});

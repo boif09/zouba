@@ -255,10 +255,24 @@ export async function parejas(root, ctx, { seconds = 40, onScore = ctx.onScore }
 
 // ── Carteles en el aeropuerto ─────────────────────────────────────────────
 const SIGN_COLORS = ['#12A6A8', '#4457C9', '#EF4B32', '#2F7D4F', '#C73A78', '#B87800'];
+// Escenario de cada misión (fondos de Nano Banana sin texto; los carteles se ponen encima).
+const SCENES = {
+  'm1.aeropuerto': { img: 'img/escena-aeropuerto.webp', title: 'Carteles del aeropuerto', label: 'Vestíbulo del aeropuerto de Kunming' },
+  'm1.didi': { img: 'img/escena-estacion.webp', title: 'Carteles de la estación', label: 'Vestíbulo de la estación de tren de Kunming Sur' },
+  'm1.hotel': { img: 'img/escena-hotel.webp', title: 'Carteles del hotel', label: 'Recepción del hotel en Kunming' },
+};
+// La escena es la de la misión a la que pertenecen la mayoría de los carteles que hay que encontrar.
+export function sceneFor(targets) {
+  const count = new Map();
+  for (const t of targets) count.set(t.mission, (count.get(t.mission) || 0) + 1);
+  const mission = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  return { mission, ...(SCENES[mission] || SCENES['m1.aeropuerto']) };
+}
 // Cada misión es el repaso de un cartel: a la primera, «lo sabía»; con un fallo, «dudé»; con más, «no».
 export async function carteles(root, targets, ctx, { log = true, onScore = ctx.onScore } = {}) {
   const units = ctx.index.units;
-  const { missions, signs } = cartelesPlan(targets, units, { known: ctx.isKnown || (() => true) });
+  const sc = sceneFor(targets);
+  const { missions, signs } = cartelesPlan(targets, units, { known: ctx.isKnown || (() => true), prefer: (u) => u.mission === sc.mission, max: 6 });
   const { signs: placed, height } = layoutSigns(signs);
   const W = 360;
   const H = Math.max(300, height);
@@ -274,10 +288,10 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
     svgEl('image', { href: 'img/aloy-saluda.webp', x: -30, y: 0, width: 60, height: 79 }));
   const moveTo = (x, y) => { traveler.style.transform = `translate(${x}px, ${y}px)`; };
   const signEls = new Map();
-  const scene = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Vestíbulo del aeropuerto de Kunming con carteles' },
+  const scene = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${sc.label} con carteles` },
     // Fondo de Nano Banana (sin texto: los carteles se ponen encima). Pegado abajo para que el suelo se vea siempre.
     svgEl('rect', { width: W, height: H, fill: '#EAF4F7' }),
-    svgEl('image', { href: 'img/escena-aeropuerto.webp', x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMax slice' }),
+    svgEl('image', { href: sc.img, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMax slice' }),
     ...placed.map((p, i) => {
       const u = units.get(p.id);
       const g = svgEl('g', { class: 'sign', tabindex: '0', role: 'button', 'aria-label': `Cartel ${u.zh}` },
@@ -296,7 +310,7 @@ export async function carteles(root, targets, ctx, { log = true, onScore = ctx.o
 
   const ask = el('h2', { class: 'ask' });
   const toast = el('div', { class: 'toast' }, el('span', { class: 'muted small' }, 'Toca un cartel. Si te equivocas, te digo qué pone.'));
-  mount(root, el('p', { class: 'kicker tag-game' }, 'Carteles del aeropuerto'), ask, el('div', { class: 'scene' }, scene), toast);
+  mount(root, el('p', { class: 'kicker tag-game' }, sc.title), ask, el('div', { class: 'scene' }, scene), toast);
 
   const results = [];
   let current = null;

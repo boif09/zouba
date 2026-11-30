@@ -48,7 +48,7 @@ export function expand(plan, app) {
       if (step.first) firsts.push(['recall', unit, { first: true }]);
       else if (step.skill === 'L' || step.skill === 'R') {
         // Los carteles se buscan en la escena del aeropuerto (como mucho 4 por escena; el resto, formato normal).
-        if (unit.sign && unit.task && signs.length < 4 && !signs.some((o) => signsClash(o, unit))) { signs.push(unit); continue; }
+        if (unit.sign && unit.task && signs.length < 4 && (!signs.length || signs[0].mission === unit.mission) && !signs.some((o) => signsClash(o, unit))) { signs.push(unit); continue; }
         // Formato rotatorio: recordar sin ayuda y oído con opciones; si la palabra está hecha de
         // caracteres ilustrados, también montarla con sus piezas (justo en el primer repaso tras el día 1).
         const reps = app.states.get(stateKey(unit.id, step.skill))?.card.reps ?? 0;
