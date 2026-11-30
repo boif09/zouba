@@ -6,6 +6,7 @@ import { play, stopAudio } from './audio.js';
 import { kvGet, kvSet, loadStates } from './store/idb.js';
 import { configureSync, flush, pull, onSyncChange, syncStatus } from './store/sync.js';
 import { runSession, summaryView } from './session.js';
+import * as games from './games.js';
 import { weekDays, usefulCount, currentMission, isIntroduced, stateKey } from '../../shared/planner.js';
 import { createMatcher } from '../../shared/match.js';
 import { numbersToMarks } from '../../shared/pinyin.js';
@@ -64,6 +65,7 @@ async function boot() {
       characters: app.content.characters,
       matcher: app.matcher,
       pinyinOf,
+      isKnown: (unitId) => isIntroduced(app.states, unitId),
       sceneFor: (unitId) => [...app.content.scenes.values()].find((sc) => sc.lines.some((l) => (l.focus || []).includes(unitId))),
     };
     app.states = await loadStates(app.user);
@@ -89,11 +91,12 @@ async function refreshFromStore() {
 }
 
 // ── Router ────────────────────────────────────────────────────────────────
-const routes = { '#/': home, '#/sesion': session, '#/mapa': map, '#/guia': guide, '#/cajon': drawer, '#/ajustes': settings };
+const routes = { '#/': home, '#/sesion': session, '#/juego': freeGame, '#/mapa': map, '#/guia': guide, '#/cajon': drawer, '#/ajustes': settings };
 function route() {
   stopAudio();
   const hash = location.hash || '#/';
-  const tab = { '#/': 'home', '#/sesion': 'home', '#/mapa': 'map', '#/guia': 'guide', '#/cajon': 'drawer', '#/ajustes': 'settings' }[hash];
+  document.body.classList.remove('playing');
+  const tab = { '#/': 'home', '#/sesion': 'home', '#/juego': 'home', '#/mapa': 'map', '#/guia': 'guide', '#/cajon': 'drawer', '#/ajustes': 'settings' }[hash];
   document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   (routes[hash] || home)();
   view.focus({ preventScroll: true });
@@ -124,23 +127,78 @@ async function home() {
       el('div', { class: 'segmented', role: 'group', 'aria-label': 'Cómo vas a practicar' }, modeButtons),
       el('p'),
       el('button', { class: 'btn primary block', onclick: () => { app.pendingMode = mode; location.hash = '#/sesion'; } }, `Empezar · ${app.settings.minutes} min`)),
+    gamesCard(),
     el('div', { class: 'card row between' },
       el('div', {}, el('div', { class: 'stat' }, String(usefulCount(app.states))), el('div', { class: 'muted small' }, 'frases que ya podrías usar en China')),
       el('div', { class: 'muted small', style: 'text-align:right' }, syncStatus.pending ? `${syncStatus.pending} pendientes de guardar` : 'Todo guardado')));
+}
+
+// ── Juegos libres: con lo que ya conocéis y sin tocar la programación de repasos ──
+const FREE_GAMES = [
+  { id: 'monta', title: 'Monta el carácter', img: 'b.xiu', items: () => [...app.content.index.units.values()].filter((u) => app.ctx.isKnown(u.id) && games.canMonta(u, app.ctx)), min: 1, lock: 'Se desbloquea al conocer palabras hechas de piezas, como 出口.' },
+  { id: 'parejas', title: 'Contrarreloj de parejas', img: 'b.huo', items: () => games.pairsPool(app.ctx), min: 6, lock: 'Se desbloquea al conocer 6 palabras o caracteres.' },
+  { id: 'carteles', title: 'Carteles en el aeropuerto', img: 'b.men', items: () => [...app.content.index.units.values()].filter((u) => u.sign && u.task && app.ctx.isKnown(u.id)), min: 1, lock: 'Se desbloquea al conocer el primer cartel, como 出口.' },
+];
+function gamesCard() {
+  return el('div', { class: 'card' },
+    el('h2', {}, 'Juegos'),
+    el('p', { class: 'muted small', style: 'margin-top:0' }, 'Con lo que ya conocéis. No cambian vuestros repasos.'),
+    el('div', { class: 'game-list' }, FREE_GAMES.map((g) => {
+      const open = g.items().length >= g.min;
+      const pic = app.content.index.units.get(g.img);
+      return el('button', { class: `game-link${open ? '' : ' locked'}`, disabled: !open, onclick: () => { app.pendingGame = g.id; location.hash = '#/juego'; } },
+        pic?.img ? hanziFigure(pic, { mini: true, strokes: 0.3, label: '' }) : null,
+        el('span', {}, el('strong', {}, g.title), open ? null : el('small', { class: 'muted' }, g.lock)));
+    })));
+}
+async function freeGame() {
+  const g = FREE_GAMES.find((x) => x.id === app.pendingGame) || FREE_GAMES[0];
+  const items = shuffle(g.items());
+  if (items.length < g.min) { location.hash = '#/'; return; }
+  document.body.classList.add('playing');
+  const stage = el('div', { class: 'stage enter' });
+  let streak = 0;
+  let best = 0;
+  let good = 0;
+  const chip = el('span', { class: 'streak', hidden: true });
+  const ctx = { ...app.ctx, onScore: (ok) => { streak = ok ? streak + 1 : 0; best = Math.max(best, streak); good += ok ? 1 : 0; chip.hidden = streak < 2; chip.textContent = `racha ${streak}`; } };
+  mount(view, el('div', { class: 'hud' }, el('button', { class: 'hud-exit', 'aria-label': 'Salir del juego', onclick: () => { location.hash = '#/'; } }, '✕'), el('div', { class: 'grow' }), chip), stage);
+  if (g.id === 'monta') {
+    for (const unit of items.slice(0, 5)) {
+      const r = await games.monta(stage, unit, ctx, { log: false });
+      if (location.hash !== '#/juego') return;
+      ctx.onScore(r.detail.tries === 0);
+    }
+  } else if (g.id === 'parejas') {
+    await games.parejas(stage, ctx, { seconds: 45, onScore: ctx.onScore });
+  } else {
+    await games.carteles(stage, items.slice(0, 5), ctx, { log: false, onScore: ctx.onScore });
+  }
+  if (location.hash !== '#/juego') return;
+  document.body.classList.remove('playing');
+  mount(view, el('div', { class: 'card stack center' },
+    el('h2', {}, g.title),
+    g.id === 'parejas' ? null : el('p', {}, `${good} aciertos a la primera · mejor racha ${best}`),
+    el('div', { class: 'row', style: 'justify-content:center' },
+      el('button', { class: 'btn primary', onclick: () => freeGame() }, 'Otra vez'),
+      el('button', { class: 'btn', onclick: () => { location.hash = '#/'; } }, 'Volver'))));
 }
 
 // ── Sesión ────────────────────────────────────────────────────────────────
 async function session() {
   if (app.busy) return;
   app.busy = true;
+  document.body.classList.add('playing');
   try {
     const { stats } = await runSession(view, app, { mode: app.pendingMode });
+    document.body.classList.remove('playing');
     mount(view, summaryView(app, stats, () => { app.busy = false; session(); }, () => { location.hash = '#/'; }));
   } catch (error) {
     console.error(error);
     mount(view, el('div', { class: 'card' }, el('p', {}, 'Algo ha fallado en la sesión. Lo que has hecho hasta ahora está guardado.'),
       el('button', { class: 'btn', onclick: () => { location.hash = '#/'; } }, 'Volver')));
   } finally {
+    document.body.classList.remove('playing');
     app.busy = false;
   }
 }

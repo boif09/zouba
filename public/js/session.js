@@ -6,6 +6,16 @@ import { interleave } from '../../shared/sequence.js';
 import { putStates, kvGet, kvSet } from './store/idb.js';
 import { enqueue, flush } from './store/sync.js';
 import * as ex from './exercises.js';
+import * as games from './games.js';
+import { signsClash } from '../../shared/games.js';
+
+// Ejercicios que puede pintar la sesión (los de exercises.js y los juegos).
+const RUN = {
+  ...ex,
+  monta: (root, unit, ctx) => games.monta(root, unit, ctx),
+  parejas: (root, _subject, ctx, opts) => games.parejas(root, ctx, opts),
+  carteles: (root, targets, ctx, opts) => games.carteles(root, targets, ctx, opts),
+};
 
 function localDay(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -21,12 +31,15 @@ export function expand(plan, app) {
   const firsts = [];
   const rest = [];
   const encounters = [];
+  const signs = []; // carteles que tocan repasar: se juntan en una escena del aeropuerto
   for (const step of plan.steps) {
     if (step.type === 'warmup') {
-      // Etapa 0: oído (pares mínimos). Después, alternar con números en la calle.
+      // Etapa 0: oído (pares mínimos). Después, alternar con números en la calle y el contrarreloj de parejas.
       const pairs = shuffle(sounds.minimal_pairs).slice(0, 3);
       const stage1 = [...app.states.keys()].some((k) => index.units.get(k.split('|')[0])?.stage >= 1);
-      if (stage1 && Math.random() < 0.5) rest.push(['numbersStreet'], ['numbersStreet']);
+      const roll = Math.random();
+      if (app.ctx?.isKnown && games.pairsPool(app.ctx).length >= 6 && roll < 0.45) rest.push(['parejas']);
+      else if (stage1 && roll < 0.75) rest.push(['numbersStreet'], ['numbersStreet']);
       else for (const p of pairs) rest.push(['minimalPair', p]);
       continue;
     }
@@ -34,9 +47,13 @@ export function expand(plan, app) {
     if (step.type === 'review' && unit) {
       if (step.first) firsts.push(['recall', unit, { first: true }]);
       else if (step.skill === 'L' || step.skill === 'R') {
-        // Formato rotatorio: recordar sin ayuda y, en repasos alternos, oído con opciones.
+        // Los carteles se buscan en la escena del aeropuerto (como mucho 4 por escena; el resto, formato normal).
+        if (unit.sign && unit.task && signs.length < 4 && !signs.some((o) => signsClash(o, unit))) { signs.push(unit); continue; }
+        // Formato rotatorio: recordar sin ayuda y oído con opciones; si la palabra está hecha de
+        // caracteres ilustrados, también montarla con sus piezas (justo en el primer repaso tras el día 1).
         const reps = app.states.get(stateKey(unit.id, step.skill))?.card.reps ?? 0;
-        rest.push(reps % 2 === 1 ? ['audioMeaning', unit] : ['recall', unit]);
+        const formats = app.ctx && games.canMonta(unit, app.ctx) ? ['audioMeaning', 'monta', 'recall'] : ['recall', 'audioMeaning'];
+        rest.push([formats[reps % formats.length], unit]);
       } else {
         const variant = !step.promote && unit.slots ? ex.slotVariant(unit, app.ctx) : null;
         rest.push(variant
@@ -49,6 +66,7 @@ export function expand(plan, app) {
       rest.push(['dialogue', index.dialogues.get(step.dialogueId), { missionId: step.missionId }]);
     }
   }
+  if (signs.length) rest.splice(Math.floor(rest.length / 2), 0, ['carteles', signs]);
   const boss = rest.findIndex((it) => it[0] === 'dialogue');
   const tail = boss >= 0 ? rest.splice(boss, 1) : [];
 
@@ -80,16 +98,33 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
   const session = { id: crypto.randomUUID(), startedAt: new Date().toISOString(), mode: plan.mode, kind: kind ?? plan.kind };
   const stats = { reviews: 0, correct: 0, fresh: 0, learned: [], firstRecalls: 0, firstRecallsOk: 0 };
 
+  // Sesión a pantalla completa: salir, progreso y racha de aciertos seguidos.
   const bar = el('i', { style: 'width:0%' });
-  const stage = el('div');
+  const streakChip = el('span', { class: 'streak', hidden: true });
+  let streak = 0;
+  const score = (good) => {
+    streak = good ? streak + 1 : 0;
+    stats.bestStreak = Math.max(stats.bestStreak || 0, streak);
+    streakChip.hidden = streak < 2;
+    streakChip.textContent = `racha ${streak}`;
+    if (streak >= 2 && good) { streakChip.classList.remove('bump'); void streakChip.offsetWidth; streakChip.classList.add('bump'); }
+  };
+  ctx.onScore = score;
+  const stage = el('div', { class: 'stage' });
   mount(root,
+    el('div', { class: 'hud' },
+      el('button', { class: 'hud-exit', 'aria-label': 'Salir de la sesión (lo hecho queda guardado)', onclick: () => { location.hash = '#/'; location.reload(); } }, '✕'),
+      el('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Progreso de la sesión' }, bar),
+      streakChip),
     plan.kind === 'welcome-back' ? el('p', { class: 'muted small' }, 'Hola de nuevo. Unos repasos rápidos y seguimos donde lo dejaste.') : null,
     plan.catchUp ? el('p', { class: 'muted small' }, 'Hoy toca ponerse al día: menos cosas nuevas, más repaso.') : null,
-    el('div', { class: 'progress', role: 'progressbar', 'aria-label': 'Progreso de la sesión' }, bar),
     stage);
 
   for (let i = 0; i < items.length; i++) {
     bar.style.width = `${Math.round((i / items.length) * 100)}%`;
+    stage.classList.remove('enter');
+    void stage.offsetWidth;
+    stage.classList.add('enter');
     const [name, subject, opts] = items[i];
     if (name === 'dialogue') {
       if (!subject) continue;
@@ -101,8 +136,15 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
       await kvSet(owner, 'missions', app.missions);
       continue;
     }
-    const result = await ex[name](stage, subject, ctx, opts);
-    if (!result || result.rating == null) continue;
+    const output = await RUN[name](stage, subject, ctx, opts);
+    // Los carteles devuelven un resultado por misión; el resto, uno solo.
+    for (const result of [output].flat()) await record(result, subject, opts);
+  }
+
+  async function record(result, subject, opts) {
+    if (!result || result.rating == null) return;
+    // Racha: cada repaso suma al valorarse (los carteles ya puntúan cada toque sobre la marcha).
+    if (result.exercise !== 'carteles' && !isLearningLog(result)) score(result.rating >= 3);
     // Un eco fallido: se vuelve a ver al final de la sesión (sin preguntar otra vez hoy).
     if (result.exercise === 'echo' && result.rating === 1) items.push(['intro', subject, { again: true }]);
     if (opts?.first) {
@@ -140,6 +182,7 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
     }
   }
   bar.style.width = '100%';
+  delete ctx.onScore;
   if (stats.firstRecalls) await kvSet(owner, 'recallRate', { rate: stats.firstRecallsOk / stats.firstRecalls, day: today });
   await autoPassMissions(app);
 
@@ -194,6 +237,7 @@ export function summaryView(app, stats, onAgain, onHome) {
     stats.firstRecalls ? el('p', { class: 'small' }, `De lo de ayer has recordado ${stats.firstRecallsOk} de ${stats.firstRecalls}.`) : null,
     learned.length ? el('p', { class: 'muted small' }, 'Mañana te preguntaré por lo de hoy, sin pistas.') : null,
     stats.reviews ? el('p', { class: 'muted small' }, `${stats.correct} de ${stats.reviews} repasos a la primera.`) : null,
+    stats.bestStreak >= 3 ? el('p', { class: 'small' }, `Mejor racha: ${stats.bestStreak} seguidos.`) : null,
     el('div', { class: 'row' },
       el('button', { class: 'btn primary', onclick: onAgain }, '¿Otra ronda?'),
       el('button', { class: 'btn', onclick: onHome }, 'Volver')));

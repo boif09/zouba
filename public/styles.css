@@ -271,4 +271,108 @@ input[type="text"], input[type="time"], select {
 .appears > span { padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--line); font-size: .9rem; font-weight: 600; }
 .appears > span.unknown { border-style: dashed; color: var(--muted); }
 
+/* Sesión y juegos a pantalla completa: sin pestañas, barra de juego arriba */
+body.playing .topbar { display: none; }
+body.playing .view { padding-top: max(10px, env(safe-area-inset-top)); }
+.hud { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 6px; }
+.hud .progress { flex: 1; height: 12px; margin: 0; }
+.hud-exit { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; font-size: 1.4rem; color: var(--ink-soft); cursor: pointer; flex: none; }
+.grow { flex: 1; }
+.streak {
+  font-weight: 800; font-size: .82rem; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+}
+.streak.bump { animation: bump .35s ease; }
+.stage.enter { animation: enter .28s ease both; }
+.ask { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; line-height: 1.15; margin: 0 0 12px; text-wrap: balance; }
+.btn.big { min-height: 56px; font-size: 1.08rem; border-radius: 18px; }
+/* Juego: la acción (bandeja, botón) abajo, al alcance del pulgar */
+.game-screen { display: flex; flex-direction: column; min-height: calc(100dvh - 120px); }
+.game-bottom { margin-top: auto; padding-top: 12px; }
+
+/* Monta el carácter */
+.slots { display: flex; justify-content: center; gap: 10px; margin: 8px 0 16px; }
+.slot {
+  width: min(28vw, 132px); aspect-ratio: 1; border-radius: 18px; border: 2.5px dashed var(--line); background: transparent;
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+}
+.slot.fixed { border-style: solid; border-color: var(--line-soft); background: var(--surface); cursor: default; }
+.slot.fixed .zh { font-size: clamp(2.2rem, 12vw, 3.6rem); color: var(--muted); }
+.slot.filled { border-style: solid; border-color: var(--ink-soft); background: #F3ECDC; }
+.slot.filled img { width: 100%; height: 100%; border-radius: 15px; }
+.slots.merged { gap: 2px; }
+.slots.merged .slot { border-color: transparent; transition: border-color .3s ease; }
+.tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tpiece {
+  border: 0; border-radius: 16px; background: var(--raised); padding: 6px 6px 4px; cursor: pointer; color: var(--ink);
+  box-shadow: 0 3px 0 var(--line), inset 0 0 0 1.5px var(--line); display: grid; justify-items: center; gap: 2px;
+  transition: transform .12s ease, opacity .2s ease;
+}
+.tpiece:active { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px var(--line); }
+.tpiece .hanzi-fig { width: min(100%, 92px); margin: 0; border-radius: 10px; }
+.tpiece .zh { font-size: 1.2rem; line-height: 1.1; }
+.tpiece.used { opacity: .18; pointer-events: none; }
+.reveal { display: grid; justify-items: center; gap: 4px; text-align: center; margin-bottom: 14px; }
+.reveal .zh { font-size: clamp(3rem, 16vw, 4.6rem); line-height: 1.05; }
+.reveal .py { font-size: 1.6rem; }
+.reveal .es { font-size: 1.1rem; font-weight: 800; }
+
+/* Contrarreloj de parejas */
+.timebar { height: 10px; border-radius: 999px; background: var(--paper-deep); overflow: hidden; margin: 2px 0 10px; }
+.timebar i { display: block; height: 100%; background: var(--ochre); border-radius: 999px; transition: width .25s linear; }
+.timebar.low i { background: var(--accent); }
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pcard {
+  border: 0; border-radius: 16px; background: var(--raised); color: var(--ink); aspect-ratio: 1.4; padding: 6px; cursor: pointer;
+  box-shadow: 0 3px 0 var(--line), inset 0 0 0 1.5px var(--line); display: grid; place-items: center; text-align: center;
+  transition: transform .12s ease, opacity .25s ease, box-shadow .15s ease;
+}
+.pcard .zh { font-size: clamp(2rem, 11vw, 2.8rem); line-height: 1; }
+.pcard .py { display: block; font-size: 1.02rem; }
+.pcard .es { display: block; font-weight: 800; font-size: .95rem; line-height: 1.2; color: var(--ink); }
+.pcard.sel { box-shadow: 0 0 0 3px var(--ochre), 0 3px 0 var(--line); transform: translateY(-2px); }
+.pcard.gone { opacity: 0; transform: scale(.6); pointer-events: none; }
+.pcard.new { animation: enter .3s ease both; }
+.result-card { display: grid; justify-items: center; gap: 2px; padding: 30px 0 20px; text-align: center; }
+.big-number { font-family: var(--font-display); font-weight: 700; font-size: 3.4rem; line-height: 1; color: var(--accent); }
+
+/* Carteles en el aeropuerto */
+.scene { border-radius: 20px; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--line); margin-bottom: 10px; }
+.scene svg { display: block; width: 100%; height: auto; }
+.sign { cursor: pointer; outline: none; }
+.sign .board { transition: fill .2s ease; }
+.sign:focus-visible .board { stroke: #2F5D8A; stroke-width: 4; }
+.sign.ok .board { fill: #4F6B2A; }
+.sign.no { animation: wiggle .4s ease; }
+.sign-zh { font-family: var(--font-zh); font-weight: 700; font-size: 28px; }
+.traveler { transition: transform .6s ease; }
+.toast {
+  min-height: 64px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-soft);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px;
+}
+.toast.good { box-shadow: inset 0 0 0 2px var(--olive); }
+.toast.bad { box-shadow: inset 0 0 0 2px var(--accent); }
+.toast .btn { flex-basis: 100%; }
+
+/* Juegos libres en el inicio */
+.game-list { display: grid; gap: 8px; }
+.game-link {
+  display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-radius: 14px; padding: 8px;
+  background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; font: inherit; min-height: 64px;
+}
+.game-link small { display: block; font-size: .8rem; }
+.game-link.locked { opacity: .65; cursor: default; box-shadow: inset 0 0 0 1.5px var(--line-soft); }
+
+/* Efectos */
+.fx-burst { position: fixed; z-index: 30; pointer-events: none; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ochre) 40%, transparent) 0%, transparent 65%); animation: burst .55s ease-out forwards; }
+.fx-float { position: fixed; z-index: 31; pointer-events: none; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--olive); animation: rise .8s ease forwards; }
+.fx-fly { position: fixed; z-index: 40; pointer-events: none; border-radius: 12px; }
+.fx-shake { animation: shake .35s ease; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes bump { 50% { transform: scale(1.25); } }
+@keyframes rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+@keyframes burst { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes wiggle { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
