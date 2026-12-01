@@ -161,7 +161,9 @@ export function loadContent(srcDir) {
     concepts,
     characters: readJson(join(srcDir, "characters.json")),
     polyphones: JSON.parse(polyRaw),
-    polyphonesHash: sha256(polyRaw),
+    // Sin \r: en Windows (core.autocrlf) el archivo tiene CRLF y en el servidor LF; el hash forma parte del
+    // nombre de cada audio, así que debe salir igual en los dos o el PC generaría audios con otro nombre.
+    polyphonesHash: sha256(polyRaw.replace(/\r\n/g, "\n")),
     lexiconExtra: existsSync(extraPath) ? (readJson(extraPath).words ?? {}) : {},
   };
 }
