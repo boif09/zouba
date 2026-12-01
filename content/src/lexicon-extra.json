@@ -1,6 +1,12 @@
 {
   "_doc": "Palabras que no son unidades del curso pero sí términos de conceptos.json (o vocabulario que el léxico debe conocer). hanzi sin puntuación → pinyin alineado (una sílaba por hanzi, tonos de diccionario; 儿 = r). La compilación falla si un término de concepto no se puede resolver con el léxico.",
   "words": {
+    "辣": "là",
+    "不辣": "bù là",
+    "不放辣": "bù fàng là",
+    "一点点辣": "yī diǎn diǎn là",
+    "少辣": "shǎo là",
+    "放": "fàng",
     "是的": "shì de",
     "对的": "duì de",
     "嗯": "èn",

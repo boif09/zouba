@@ -262,6 +262,7 @@ const SCENES = {
   'm1.aeropuerto': { img: 'img/escena-aeropuerto.webp', title: 'Carteles del aeropuerto', label: 'Vestíbulo del aeropuerto de Kunming' },
   'm1.didi': { img: 'img/escena-estacion.webp', title: 'Carteles de la estación', label: 'Vestíbulo de la estación de tren de Kunming Sur' },
   'm1.hotel': { img: 'img/escena-hotel.webp', title: 'Carteles del hotel', label: 'Recepción del hotel en Kunming' },
+  'm2.carta': { img: 'img/escena-mixian.webp', title: 'Lee la carta', label: 'Local de 米线 de 李阿姨, con la carta en la pared' },
 };
 // La escena es la de la misión a la que pertenecen la mayoría de los carteles que hay que encontrar.
 export function sceneFor(targets) {

@@ -38,5 +38,9 @@
   "breakfast": { "es": "el desayuno", "any": ["早餐", "早饭"] },
   "what-time": { "es": "¿a qué hora?", "any": ["几点"] },
   "toilet": { "es": "el baño", "any": ["厕所", "洗手间", "卫生间"] },
-  "where": { "es": "¿dónde?", "any": ["哪儿", "哪里", "在哪"] }
+  "where": { "es": "¿dónde?", "any": ["哪儿", "哪里", "在哪"] },
+  "mixian": { "es": "米线", "any": ["米线", "过桥米线"] },
+  "no-spicy": { "es": "pedir sin picante", "any": ["不要辣", "不辣", "不放辣"] },
+  "mild": { "es": "poco picante", "any": ["微辣", "一点点辣", "少辣"] },
+  "beer": { "es": "una cerveza", "any": ["啤酒"] }
 }

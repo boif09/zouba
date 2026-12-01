@@ -113,6 +113,24 @@
   font-style: normal;
   font-display: swap;
   font-weight: 900;
+  src: url(./noto-serif-sc-900-007.woff2) format('woff2');
+  unicode-range: U+9975;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./noto-serif-sc-900-043.woff2) format('woff2');
+  unicode-range: U+6c35;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
   src: url(./noto-serif-sc-900-054.woff2) format('woff2');
   unicode-range: U+5e7a;
 }
@@ -133,6 +151,24 @@
   font-weight: 900;
   src: url(./noto-serif-sc-900-066.woff2) format('woff2');
   unicode-range: U+4ebb;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./noto-serif-sc-900-077.woff2) format('woff2');
+  unicode-range: U+6d31;
+}
+
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(./noto-serif-sc-900-078.woff2) format('woff2');
+  unicode-range: U+7b77;
 }
 
 @font-face {
@@ -168,7 +204,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-083.woff2) format('woff2');
-  unicode-range: U+5395,U+59e8,U+62bc;
+  unicode-range: U+5395,U+59e8,U+62bc,U+70eb;
 }
 
 @font-face {
@@ -177,7 +213,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-084.woff2) format('woff2');
-  unicode-range: U+5085;
+  unicode-range: U+5085,U+7897;
 }
 
 @font-face {
@@ -195,7 +231,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-086.woff2) format('woff2');
-  unicode-range: U+5154,U+5bc4,U+68af;
+  unicode-range: U+5154,U+5269,U+5bc4,U+68af,U+997c;
 }
 
 @font-face {
@@ -204,7 +240,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-087.woff2) format('woff2');
-  unicode-range: U+51cc,U+62dc,U+6606,U+7238,U+74f6,U+77ff;
+  unicode-range: U+51cc,U+62dc,U+6606,U+7238,U+74f6,U+77ff,U+9505;
 }
 
 @font-face {
@@ -213,7 +249,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-088.woff2) format('woff2');
-  unicode-range: U+559d,U+59d3,U+624e,U+6668,U+6c64,U+6cc9,U+79df,U+904d;
+  unicode-range: U+559d,U+59d3,U+624e,U+6668,U+6c64,U+6cc9,U+79df,U+7f8a,U+8fa3,U+904d,U+9e1f;
 }
 
 @font-face {
@@ -222,7 +258,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-089.woff2) format('woff2');
-  unicode-range: U+5348,U+54e6,U+574f,U+5bbe,U+6015,U+6162,U+61c2,U+62b1,U+7259,U+7761,U+7cd6,U+82e6,U+94fa;
+  unicode-range: U+5348,U+54e6,U+574f,U+5bbe,U+6015,U+6162,U+61c2,U+62b1,U+6865,U+6ed1,U+70e7,U+7259,U+7761,U+7cd6,U+82e6,U+8336,U+94fa;
 }
 
 @font-face {
@@ -231,7 +267,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-090.woff2) format('woff2');
-  unicode-range: U+4ebf,U+51b0,U+5237,U+5385,U+53f3,U+5988,U+5c3e,U+5de6,U+6768,U+6d17,U+706f,U+732b,U+7530,U+8089,U+96f6,U+9910,U+996d,U+9e21;
+  unicode-range: U+4ebf,U+51b0,U+5237,U+5385,U+53f3,U+5988,U+5c3e,U+5de6,U+6768,U+6d17,U+706f,U+732b,U+7530,U+8089,U+83dc,U+96f6,U+9910,U+996d,U+9e21;
 }
 
 @font-face {
@@ -240,7 +276,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-091.woff2) format('woff2');
-  unicode-range: U+4e03,U+4e45,U+4e5d,U+4ed8,U+4f11,U+505c,U+5356,U+554a,U+5757,U+5dee,U+5ea7,U+65e9,U+665a,U+6728,U+6bdb,U+6cb9,U+725b,U+73ed,U+8d35,U+9000,U+9152,U+949f,U+94c1,U+94f6,U+9986;
+  unicode-range: U+4e03,U+4e45,U+4e5d,U+4ed8,U+4f11,U+505c,U+5356,U+554a,U+5757,U+591f,U+5dee,U+5ea7,U+65e9,U+665a,U+6728,U+6bdb,U+6cb9,U+725b,U+73ed,U+8d35,U+9000,U+9152,U+949f,U+94c1,U+94f6,U+96ea,U+9986,U+9c7c,U+9c9c;
 }
 
 @font-face {
@@ -249,7 +285,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-092.woff2) format('woff2');
-  unicode-range: U+4eb2,U+4f4f,U+4fbf,U+516b,U+516d,U+5199,U+5343,U+534a,U+536b,U+53e4,U+542c,U+54ea,U+601d,U+626b,U+65c5,U+670b,U+674e,U+677f,U+697c,U+7c73,U+89c9,U+8ba2,U+8c22,U+8fb9,U+94b1,U+963f,U+9884,U+98de,U+ff1b;
+  unicode-range: U+4eb2,U+4f4f,U+4fbf,U+516b,U+516d,U+5199,U+5343,U+534a,U+536b,U+53e4,U+5403,U+542c,U+54ea,U+601d,U+626b,U+65c5,U+666e,U+670b,U+674e,U+677f,U+697c,U+6c7d,U+7c73,U+7d20,U+89c9,U+8ba2,U+8c22,U+8d26,U+8fb9,U+94b1,U+963f,U+9884,U+98de,U+9999,U+ff1b;
 }
 
 @font-face {
@@ -267,7 +303,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-094.woff2) format('woff2');
-  unicode-range: U+4e07,U+4e1c,U+4e24,U+4e48,U+4e50,U+4e8c,U+4eac,U+5143,U+5171,U+5305,U+5317,U+5357,U+53bb,U+53d6,U+53e3,U+53f0,U+5458,U+56db,U+573a,U+58f0,U+5973,U+5b57,U+5c11,U+5c31,U+5e94,U+5f97,U+5feb,U+603b,U+60f3,U+652f,U+6559,U+6b22,U+6c14,U+6c34,U+6ca1,U+767e,U+76f4,U+7801,U+79cd,U+7a7a,U+7ed9,U+8001,U+897f,U+89c1,U+8bbe,U+8d77,U+8f66,U+8f6c,U+90fd,U+91cc,U+91cd,U+91cf,U+ff1f;
+  unicode-range: U+4e07,U+4e1c,U+4e24,U+4e48,U+4e50,U+4e8c,U+4eac,U+5143,U+5171,U+522b,U+5305,U+5317,U+5355,U+5357,U+53bb,U+53d6,U+53e3,U+53f0,U+5458,U+56db,U+573a,U+58f0,U+5973,U+5b57,U+5c11,U+5c31,U+5e94,U+5f97,U+5feb,U+603b,U+60f3,U+6253,U+652f,U+653e,U+6559,U+6761,U+6b22,U+6c14,U+6c34,U+6ca1,U+767e,U+76f4,U+7801,U+79cd,U+7a7a,U+7ed3,U+7ed9,U+8001,U+82b1,U+897f,U+89c1,U+8bbe,U+8d77,U+8f66,U+8f6c,U+90fd,U+91cc,U+91cd,U+91cf,U+98ce,U+ff1f;
 }
 
 @font-face {
@@ -276,7 +312,7 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-095.woff2) format('woff2');
-  unicode-range: U+4e09,U+4e0a,U+4e0b,U+4e0d,U+4e2a,U+4e3a,U+4e86,U+4eba,U+4ee5,U+4eec,U+4f1a,U+4f4d,U+4f60,U+4fe1,U+5165,U+5173,U+51fa,U+5206,U+5230,U+524d,U+529b,U+52a0,U+52a1,U+53cb,U+53d1,U+53ef,U+53f7,U+540e,U+548c,U+56fd,U+56fe,U+5728,U+5730,U+5907,U+591a,U+5927,U+5929,U+597d,U+5b50,U+5b9a,U+5ba2,U+5bb6,U+5bf9,U+5c0f,U+5e74,U+5f00,U+5fae,U+60a8,U+610f,U+6211,U+6240,U+624b,U+63d0,U+6570,U+6587,U+65e0,U+660e,U+662f,U+670d,U+673a,U+6765,U+679c,U+6b21,U+6cd5,U+70ed,U+73b0,U+751f,U+7528,U+7535,U+76f8,U+770b,U+7ad9,U+7cfb,U+7ebf,U+7f8e,U+80fd,U+85cf,U+884c,U+8981,U+89c6,U+8bdd,U+8bf4,U+8bf7,U+8fd8,U+8fd9,U+91d1,U+957f,U+95e8,U+95ee,U+95f4,U+9762,U+9898,U+ff01,U+ff08,U+ff09;
+  unicode-range: U+4e09,U+4e0a,U+4e0b,U+4e0d,U+4e2a,U+4e3a,U+4e86,U+4eba,U+4ee5,U+4eec,U+4f1a,U+4f4d,U+4f60,U+4fe1,U+5165,U+5173,U+51fa,U+5206,U+5230,U+524d,U+529b,U+52a0,U+52a1,U+53cb,U+53d1,U+53ef,U+53f7,U+540e,U+548c,U+56fd,U+56fe,U+5728,U+5730,U+5907,U+591a,U+5927,U+5929,U+597d,U+5b50,U+5b9a,U+5ba2,U+5bb6,U+5bf9,U+5c0f,U+5e74,U+5f00,U+5fae,U+5fc3,U+60a8,U+610f,U+6211,U+6240,U+624b,U+63d0,U+6570,U+6587,U+65e0,U+660e,U+662f,U+670d,U+673a,U+6765,U+679c,U+6b21,U+6cd5,U+70ed,U+73b0,U+751f,U+7528,U+7535,U+76f8,U+770b,U+7ad9,U+7cfb,U+7ebf,U+7f8e,U+80fd,U+85cf,U+884c,U+8981,U+89c6,U+8bdd,U+8bf4,U+8bf7,U+8fc7,U+8fd8,U+8fd9,U+91d1,U+957f,U+95e8,U+95ee,U+95f4,U+9762,U+9898,U+ff01,U+ff08,U+ff09;
 }
 
 @font-face {
@@ -285,5 +321,5 @@
   font-display: swap;
   font-weight: 900;
   src: url(./noto-serif-sc-900-096.woff2) format('woff2');
-  unicode-range: U+3001,U+3002,U+4e00,U+4e2d,U+6709,U+70b9,U+7684,U+7f51,U+ff0c,U+ff1a;
+  unicode-range: U+3001,U+3002,U+4e00,U+4e2d,U+6708,U+6709,U+70b9,U+7684,U+7f51,U+ff0c,U+ff1a;
 }

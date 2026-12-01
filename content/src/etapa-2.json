@@ -1,0 +1,628 @@
+{
+  "stage": 2,
+  "title_es": "Comer en Kunming",
+  "place": "kunming",
+  "summary_es": "El local de 米线 de 李阿姨: pedir sin picante, leer la carta y pagar. En Yunnan muchos platos pican, pero siempre podéis pedirlos sin picante.",
+  "missions": [
+    {
+      "id": "m2.mixian",
+      "title_es": "En el local de 李阿姨",
+      "cando_es": "Pedir 米线, decir cuánto picante queréis y quitar lo que no os gusta",
+      "scene": "scene.m2.mixian",
+      "units": [
+        "b.mi",
+        "w.mixian",
+        "w.guoqiao-mixian",
+        "c.yi-wan-mixian",
+        "c.da-wan",
+        "c.xiao-wan",
+        "w.nage",
+        "c.la-bu-la",
+        "c.bu-yao-la",
+        "w.wei-la",
+        "c.youdian-la",
+        "w.xiangcai",
+        "c.bu-yao-xiangcai",
+        "b.hao",
+        "c.haochi",
+        "c.hen-haochi",
+        "s.hai-yao-bie-de-ma",
+        "c.bu-yao-le",
+        "w.chi",
+        "w.he"
+      ],
+      "exercises": [
+        "audio-action",
+        "build",
+        "say-it",
+        "slot",
+        "monta"
+      ],
+      "boss": null,
+      "gate": {
+        "units_min_stability_days": 2
+      }
+    },
+    {
+      "id": "m2.carta",
+      "title_es": "Leer la carta",
+      "cando_es": "Reconocer en la carta el arroz, los fideos, la carne, el pescado, la sopa y el té",
+      "units": [
+        "b.yu",
+        "b.niu",
+        "b.yang",
+        "b.rou",
+        "h.niurou",
+        "h.yangrou",
+        "h.jirou",
+        "b.mian",
+        "h.mifan",
+        "h.miantiao",
+        "h.sucai",
+        "h.tang",
+        "b.cha",
+        "h.pijiu",
+        "w.qiguoji",
+        "w.xianhuabing",
+        "w.erkuai"
+      ],
+      "exercises": [
+        "carteles",
+        "parejas",
+        "monta"
+      ],
+      "boss": null,
+      "gate": {
+        "units_min_stability_days": 2
+      }
+    },
+    {
+      "id": "m2.cuenta",
+      "title_es": "La cuenta",
+      "cando_es": "Llamar al camarero, pedir agua caliente y la cuenta, y decir si es para comer aquí o para llevar",
+      "scene": "scene.m2.cuenta",
+      "units": [
+        "w.fuwuyuan",
+        "c.maidan",
+        "w.reshui",
+        "b.zi",
+        "w.kuaizi",
+        "b.xin",
+        "c.xiaoxin-tang",
+        "c.zai-zher-chi",
+        "w.dabao"
+      ],
+      "exercises": [
+        "audio-action",
+        "build",
+        "say-it"
+      ],
+      "boss": "dlg.m2.mixian",
+      "gate": {
+        "boss_min_score": 0.7,
+        "units_min_stability_days": 2
+      }
+    }
+  ],
+  "units": [
+    { "id": "b.mi", "type": "char", "zh": "米", "py": "mǐ", "pyd": "mǐ", "es": "arroz (crudo, el grano)", "note": "Una espiga que suelta cuatro granos de arroz: los cuatro trazos cortos alrededor del centro.", "mission": "m2.mixian", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "w.mixian", "type": "word", "zh": "米线", "py": "mǐ xiàn", "pyd": "mǐxiàn", "es": "fideos de arroz", "note": "米 = arroz; 线 = hilo. «Hilos de arroz»: el plato de Yunnan.", "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "w.guoqiao-mixian", "type": "word", "zh": "过桥米线", "py": "guò qiáo mǐ xiàn", "pyd": "guòqiáo mǐxiàn", "es": "«米线 cruzando el puente»", "note": "El plato estrella de Kunming: caldo hirviendo y los ingredientes aparte, que echas tú. La leyenda dice que una mujer cruzaba un puente para llevárselo caliente a su marido.", "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "c.yi-wan-mixian", "type": "pattern", "zh": "一碗米线。", "py": "yī wǎn mǐ xiàn", "pyd": "Yì wǎn mǐxiàn.", "es": "Un cuenco de 米线", "note": "碗 = cuenco, y sirve para contar platos de fideos o de arroz: 一碗, 两碗.", "slots": {"米线": ["w.guoqiao-mixian"]}, "mission": "m2.mixian", "tags": ["comida", "numeros"] },
+    { "id": "c.da-wan", "type": "chunk", "zh": "大碗", "py": "dà wǎn", "pyd": "dà wǎn", "es": "cuenco grande", "note": "Con el 大 que ya conocéis. En muchos locales se elige el tamaño.", "confusables": ["c.xiao-wan"], "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "c.xiao-wan", "type": "chunk", "zh": "小碗", "py": "xiǎo wǎn", "pyd": "xiǎo wǎn", "es": "cuenco pequeño", "note": "小 = pequeño. 大碗 o 小碗: la pregunta típica al pedir.", "confusables": ["c.da-wan"], "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "w.nage", "type": "word", "zh": "那个", "py": "nà ge", "pyd": "nàge", "es": "eso, aquello", "note": "La pareja de 这个 (esto). Para señalar lo de la mesa de al lado: 我要那个。", "confusables": ["w.zhege"], "mission": "m2.mixian" },
+    { "id": "c.la-bu-la", "type": "sentence", "zh": "辣不辣？", "py": "là bù là", "pyd": "Là bu là?", "es": "¿Pica?", "note": "Pregunta de «sí o no»: se repite la palabra con 不 en medio.", "mission": "m2.mixian", "tags": ["comida", "urgente"] },
+    { "id": "c.bu-yao-la", "type": "chunk", "zh": "不要辣。", "py": "bù yào là", "pyd": "Bú yào là.", "es": "Sin picante", "note": "La frase que más vais a usar en Yunnan. También vale 不辣 o 不放辣.", "accept": {"zh": ["不辣。", "不放辣。", "不要辣的。"]}, "mission": "m2.mixian", "tags": ["comida", "urgente"] },
+    { "id": "w.wei-la", "type": "word", "zh": "微辣", "py": "wēi là", "pyd": "wēi là", "es": "poco picante", "note": "Lo que pone en las cartas. Aviso: el «poco» de Yunnan ya pica.", "confusables": ["c.youdian-la"], "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "c.youdian-la", "type": "chunk", "zh": "有点辣。", "py": "yǒu diǎn là", "pyd": "Yǒudiǎn là.", "es": "Pica un poco", "note": "有点 = un poco (para algo que no gusta del todo). Lo oiréis cuando preguntéis 辣不辣？", "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "w.xiangcai", "type": "word", "zh": "香菜", "py": "xiāng cài", "pyd": "xiāngcài", "es": "cilantro", "note": "香 = aromático; 菜 = verdura. Lo echan casi en todo.", "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "c.bu-yao-xiangcai", "type": "pattern", "zh": "不要香菜。", "py": "bù yào xiāng cài", "pyd": "Bú yào xiāngcài.", "es": "Sin cilantro", "note": "Con 不要 + lo que sea quitáis lo que no queráis: 不要辣, 不要冰的, 不要香菜.", "slots": {"香菜": ["w.xiangcai"]}, "accept": {"zh": ["不放香菜。"]}, "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "b.hao", "type": "char", "zh": "好", "py": "hǎo", "pyd": "hǎo", "es": "bueno, bien", "note": "A la izquierda una mujer (女) y a la derecha un niño (子): una madre con su bebé. Eso es «bueno».", "mission": "m2.mixian", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "c.haochi", "type": "word", "zh": "好吃", "py": "hǎo chī", "pyd": "hǎochī", "es": "rico, está bueno", "note": "好 = bueno + 吃 = comer: «bueno de comer». A 李阿姨 le encantará oírlo.", "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "c.hen-haochi", "type": "chunk", "zh": "很好吃！", "py": "hěn hǎo chī", "pyd": "Hěn hǎochī!", "es": "¡Muy rico!", "note": "很 = muy. Ojo a los dos tonos 3 seguidos: el primero suena como un tono 2 (hén hǎochī).", "mission": "m2.mixian", "tags": ["comida"] },
+    { "id": "s.hai-yao-bie-de-ma", "type": "sentence", "zh": "还要别的吗？", "py": "hái yào bié de ma", "pyd": "Hái yào bié de ma?", "es": "¿Algo más?", "note": "Lo dice quien os atiende. Para responder: 不要了 (nada más).", "mission": "m2.mixian", "tags": ["comida"], "skills": ["L"] },
+    { "id": "c.bu-yao-le", "type": "chunk", "zh": "不要了。", "py": "bù yào le", "pyd": "Bú yào le.", "es": "Nada más, ya está", "note": "El 了 indica que ya está: «ya no quiero (más)». Para dar las gracias, añadid 谢谢.", "accept": {"zh": ["不用了。", "够了。"]}, "mission": "m2.mixian" },
+    { "id": "w.chi", "type": "word", "zh": "吃", "py": "chī", "pyd": "chī", "es": "comer", "note": "Tiene la boca (口) a la izquierda: todo lo que tiene que ver con la boca suele llevarla.", "mission": "m2.mixian" },
+    { "id": "w.he", "type": "word", "zh": "喝", "py": "hē", "pyd": "hē", "es": "beber", "note": "También lleva la boca (口). «¿Qué quieres beber?»: 喝什么？", "mission": "m2.mixian" },
+    { "id": "b.yu", "type": "char", "zh": "鱼", "py": "yú", "pyd": "yú", "es": "pez, pescado", "note": "Una carpa que se zambulle: arriba la cabeza, en medio el cuerpo con escamas y abajo el agua.", "sign": true, "task": "Os apetece pescado.", "mission": "m2.carta", "tags": ["bloque", "cartel", "comida"], "skills": ["R"] },
+    { "id": "b.niu", "type": "char", "zh": "牛", "py": "niú", "pyd": "niú", "es": "vaca, buey", "note": "Cabeza de búfalo vista de frente, con un solo cuerno arriba a la izquierda.", "confusables": ["b.yang"], "mission": "m2.carta", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "b.yang", "type": "char", "zh": "羊", "py": "yáng", "pyd": "yáng", "es": "oveja, cabra", "note": "Cabeza de cabra con sus dos cuernos arriba. Dos cuernos: 羊; uno: 牛.", "confusables": ["b.niu"], "mission": "m2.carta", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "b.rou", "type": "char", "zh": "肉", "py": "ròu", "pyd": "ròu", "es": "carne", "note": "Un filete con dos vetas de grasa dentro.", "mission": "m2.carta", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "h.niurou", "type": "word", "zh": "牛肉", "py": "niú ròu", "pyd": "niúròu", "es": "Ternera", "sign": true, "task": "Buscas un plato de ternera.", "note": "牛 + 肉: carne de vaca.", "confusables": ["h.yangrou"], "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "h.yangrou", "type": "word", "zh": "羊肉", "py": "yáng ròu", "pyd": "yángròu", "es": "Cordero", "sign": true, "task": "Hoy os apetece cordero.", "note": "羊 + 肉. En Yunnan es muy típico el de cabra.", "confusables": ["h.niurou"], "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "h.jirou", "type": "word", "zh": "鸡肉", "py": "jī ròu", "pyd": "jīròu", "es": "Pollo", "sign": true, "task": "Queréis algo con pollo.", "note": "鸡 = pollo, gallina (a la derecha lleva 鸟, pájaro).", "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "b.mian", "type": "char", "zh": "面", "py": "miàn", "pyd": "miàn", "es": "fideos (y también «cara»)", "note": "Un cuenco visto de frente: arriba los palillos, el marco es el cuenco y dentro cuelgan los fideos.", "mission": "m2.carta", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "h.mifan", "type": "word", "zh": "米饭", "py": "mǐ fàn", "pyd": "mǐfàn", "es": "Arroz blanco", "sign": true, "task": "Os apetece un cuenco de arroz blanco.", "note": "米 = arroz + 饭 = comida: el arroz ya cocido.", "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "h.miantiao", "type": "word", "zh": "面条", "py": "miàn tiáo", "pyd": "miàntiáo", "es": "Fideos de trigo", "sign": true, "task": "A Judit le apetecen fideos de trigo.", "note": "面 = fideos; 条 = tira. No es lo mismo que 米线, que son de arroz.", "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "h.sucai", "type": "word", "zh": "素菜", "py": "sù cài", "pyd": "sùcài", "es": "Platos de verdura (sin carne)", "sign": true, "task": "Buscáis un plato sin carne.", "note": "素 = sin carne. Si veis 素 en la carta, es vegetal.", "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "h.tang", "type": "word", "zh": "汤", "py": "tāng", "pyd": "tāng", "es": "Sopa", "sign": true, "task": "Hace frío: buscáis una sopa caliente.", "note": "Lleva agua (氵) a la izquierda: los tres puntos son agua.", "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "b.cha", "type": "char", "zh": "茶", "py": "chá", "pyd": "chá", "es": "té", "note": "Arriba unas hojas de té, en medio alguien que recoge (人) y abajo la planta (木). El té de Yunnan, el 普洱 (pǔ'ěr), es famoso.", "sign": true, "task": "Para beber, os apetece un té.", "mission": "m2.carta", "tags": ["bloque", "cartel", "comida"], "skills": ["R"] },
+    { "id": "h.pijiu", "type": "word", "zh": "啤酒", "py": "pí jiǔ", "pyd": "píjiǔ", "es": "Cerveza", "sign": true, "task": "Queréis una cerveza.", "note": "啤 suena como «beer» + 酒 = alcohol. La cerveza local: 风花雪月 (fēng huā xuě yuè).", "mission": "m2.carta", "tags": ["cartel", "comida"], "skills": ["R"] },
+    { "id": "w.qiguoji", "type": "word", "zh": "汽锅鸡", "py": "qì guō jī", "pyd": "qìguōjī", "es": "pollo al vapor en olla de barro", "note": "Plato típico de Yunnan: un caldo muy limpio hecho en una olla con una chimenea en el centro.", "mission": "m2.carta", "tags": ["comida", "yunnan"], "skills": ["R", "L"] },
+    { "id": "w.xianhuabing", "type": "word", "zh": "鲜花饼", "py": "xiān huā bǐng", "pyd": "xiānhuābǐng", "es": "pastel de flores", "note": "Pastelito relleno de pétalos de rosa: el recuerdo típico de Yunnan.", "mission": "m2.carta", "tags": ["comida", "yunnan"], "skills": ["R", "L"] },
+    { "id": "w.erkuai", "type": "word", "zh": "饵块", "py": "ěr kuài", "pyd": "ěrkuài", "es": "pasta de arroz (饵块)", "note": "Tortas o tiras de arroz; a la plancha se llaman 烧饵块, el desayuno callejero de Kunming.", "mission": "m2.carta", "tags": ["comida", "yunnan"], "skills": ["R", "L"] },
+    { "id": "w.fuwuyuan", "type": "word", "zh": "服务员", "py": "fú wù yuán", "pyd": "fúwùyuán", "es": "camarero, camarera", "note": "Se llama en voz alta, «¡服务员！», y no es de mala educación.", "mission": "m2.cuenta", "tags": ["comida"] },
+    { "id": "c.maidan", "type": "chunk", "zh": "服务员，买单！", "py": "fú wù yuán mǎi dān", "pyd": "Fúwùyuán, mǎidān!", "es": "¡Camarero, la cuenta!", "note": "买单 = la cuenta. También se oye 结账 (jiézhàng).", "accept": {"zh": ["买单。", "结账。"]}, "mission": "m2.cuenta", "tags": ["comida", "dinero"] },
+    { "id": "w.reshui", "type": "word", "zh": "热水", "py": "rè shuǐ", "pyd": "rèshuǐ", "es": "agua caliente", "note": "En China se bebe mucho agua caliente (sola o para el té). En muchos locales os la ponen si la pedís, a menudo gratis.", "mission": "m2.cuenta", "tags": ["comida"] },
+    { "id": "b.zi", "type": "char", "zh": "子", "py": "zǐ", "pyd": "zǐ", "es": "niño (y terminación de muchas palabras)", "note": "Un bebé envuelto en su manta, con los brazos fuera.", "mission": "m2.cuenta", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "w.kuaizi", "type": "word", "zh": "筷子", "py": "kuài zi", "pyd": "kuàizi", "es": "palillos", "note": "子 al final de muchas palabras suena átono: 筷子, 包子, 饺子.", "mission": "m2.cuenta", "tags": ["comida"] },
+    { "id": "b.xin", "type": "char", "zh": "心", "py": "xīn", "pyd": "xīn", "es": "corazón", "note": "Un corazón con tres latidos saltando.", "mission": "m2.cuenta", "tags": ["bloque"], "skills": ["R"] },
+    { "id": "c.xiaoxin-tang", "type": "chunk", "zh": "小心烫！", "py": "xiǎo xīn tàng", "pyd": "Xiǎoxīn tàng!", "es": "¡Cuidado, que quema!", "note": "小心 = «corazón pequeño»: ten cuidado. Lo veréis también en carteles: 小心地滑 (cuidado, suelo resbaladizo).", "mission": "m2.cuenta", "tags": ["comida", "urgente"], "skills": ["L", "R"] },
+    { "id": "c.zai-zher-chi", "type": "chunk", "zh": "在这儿吃。", "py": "zài zhè r chī", "pyd": "Zài zhèr chī.", "es": "Para comer aquí", "note": "Os lo preguntan al pedir: ¿aquí o para llevar?", "confusables": ["w.dabao"], "mission": "m2.cuenta", "tags": ["comida"] },
+    { "id": "w.dabao", "type": "word", "zh": "打包", "py": "dǎ bāo", "pyd": "dǎbāo", "es": "para llevar", "note": "También para pedir que os pongan en una caja lo que sobra: 打包一下。", "confusables": ["c.zai-zher-chi"], "mission": "m2.cuenta", "tags": ["comida"] }
+  ],
+  "scenes": [
+    {
+      "id": "scene.m2.mixian",
+      "setting_es": "El local de 米线 de 李阿姨, en el centro de Kunming. Os ve entrar y sonríe.",
+      "lines": [
+        {
+          "speaker": "li",
+          "zh": "来了！吃什么？",
+          "py": "lái le chī shén me",
+          "es": "¡Ya estáis aquí! ¿Qué vais a comer?",
+          "focus": [
+            "w.chi"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "两碗米线。",
+          "py": "liǎng wǎn mǐ xiàn",
+          "es": "Dos cuencos de 米线.",
+          "focus": [
+            "c.yi-wan-mixian",
+            "w.mixian"
+          ]
+        },
+        {
+          "speaker": "li",
+          "zh": "大碗还是小碗？",
+          "py": "dà wǎn hái shi xiǎo wǎn",
+          "es": "¿Grandes o pequeños?",
+          "focus": [
+            "c.da-wan",
+            "c.xiao-wan"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "小碗。辣不辣？",
+          "py": "xiǎo wǎn là bù là",
+          "es": "Pequeños. ¿Pica?",
+          "focus": [
+            "c.la-bu-la"
+          ]
+        },
+        {
+          "speaker": "li",
+          "zh": "有点辣。",
+          "py": "yǒu diǎn là",
+          "es": "Pica un poco.",
+          "focus": [
+            "c.youdian-la"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "不要辣，不要香菜。",
+          "py": "bù yào là bù yào xiāng cài",
+          "es": "Sin picante y sin cilantro.",
+          "focus": [
+            "c.bu-yao-la",
+            "c.bu-yao-xiangcai"
+          ]
+        },
+        {
+          "speaker": "li",
+          "zh": "好的！还要别的吗？",
+          "py": "hǎo de hái yào bié de ma",
+          "es": "¡Muy bien! ¿Algo más?",
+          "focus": [
+            "s.hai-yao-bie-de-ma"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "不要了，谢谢。",
+          "py": "bù yào le xiè xie",
+          "es": "Nada más, gracias.",
+          "focus": [
+            "c.bu-yao-le"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene.m2.cuenta",
+      "setting_es": "Estáis comiendo. El local está lleno y la camarera va de mesa en mesa.",
+      "lines": [
+        {
+          "speaker": "staff",
+          "zh": "小心烫！这是热水。",
+          "py": "xiǎo xīn tàng zhè shì rè shuǐ",
+          "es": "¡Cuidado, que quema! Aquí tenéis agua caliente.",
+          "focus": [
+            "c.xiaoxin-tang",
+            "w.reshui"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "很好吃！",
+          "py": "hěn hǎo chī",
+          "es": "¡Está muy rico!",
+          "focus": [
+            "c.hen-haochi",
+            "c.haochi"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "服务员，买单！",
+          "py": "fú wù yuán mǎi dān",
+          "es": "¡Camarera, la cuenta!",
+          "focus": [
+            "c.maidan",
+            "w.fuwuyuan"
+          ]
+        },
+        {
+          "speaker": "staff",
+          "zh": "好的。剩下的要打包吗？",
+          "py": "hǎo de shèng xià de yào dǎ bāo ma",
+          "es": "Muy bien. ¿Os pongo lo que sobra para llevar?",
+          "focus": [
+            "w.dabao"
+          ]
+        },
+        {
+          "speaker": "me",
+          "zh": "不要了，谢谢。",
+          "py": "bù yào le xiè xie",
+          "es": "No hace falta, gracias.",
+          "focus": [
+            "c.bu-yao-le"
+          ]
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dlg.m2.mixian",
+      "cast": [
+        "li"
+      ],
+      "goal_es": "En el local de 李阿姨: pedid dos 米线 sin picante ni cilantro, una cerveza fría, y pagad con WeChat.",
+      "start": "n1",
+      "nodes": {
+        "n1": {
+          "say": {
+            "speaker": "li",
+            "zh": "来了！吃什么？",
+            "py": "lái le chī shén me",
+            "es": "¡Ya estáis aquí! ¿Qué vais a comer?"
+          },
+          "intents": [
+            {
+              "id": "order",
+              "hint_es": "Pide 米线",
+              "need": [
+                {
+                  "concept": "mixian"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "两碗米线。",
+                  "py": "liǎng wǎn mǐ xiàn"
+                },
+                {
+                  "zh": "我要米线。",
+                  "py": "wǒ yào mǐ xiàn"
+                }
+              ],
+              "next": "n2"
+            }
+          ],
+          "fallback": {
+            "zh": "吃米线吗？",
+            "py": "chī mǐ xiàn ma",
+            "es": "¿Queréis 米线?",
+            "retry": true
+          }
+        },
+        "n2": {
+          "say": {
+            "speaker": "li",
+            "zh": "几碗？",
+            "py": "jǐ wǎn",
+            "es": "¿Cuántos cuencos?"
+          },
+          "intents": [
+            {
+              "id": "two",
+              "hint_es": "Di que dos",
+              "need": [
+                {
+                  "concept": "two"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "两碗。",
+                  "py": "liǎng wǎn"
+                }
+              ],
+              "next": "n3"
+            }
+          ],
+          "fallback": {
+            "zh": "一碗？两碗？",
+            "py": "yī wǎn liǎng wǎn",
+            "es": "¿Uno? ¿Dos?",
+            "retry": true
+          }
+        },
+        "n3": {
+          "say": {
+            "speaker": "li",
+            "zh": "要辣吗？",
+            "py": "yào là ma",
+            "es": "¿Lo queréis picante?"
+          },
+          "intents": [
+            {
+              "id": "no-spicy",
+              "hint_es": "Di que sin picante",
+              "need": [
+                {
+                  "concept": "no-spicy"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "不要辣。",
+                  "py": "bù yào là"
+                }
+              ],
+              "next": "n4"
+            },
+            {
+              "id": "mild",
+              "hint_es": "O poco picante",
+              "need": [
+                {
+                  "concept": "mild"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "微辣。",
+                  "py": "wēi là"
+                }
+              ],
+              "next": "n4"
+            }
+          ],
+          "fallback": {
+            "zh": "辣的？不辣的？",
+            "py": "là de bù là de",
+            "es": "¿Picante o sin picante?",
+            "retry": true
+          }
+        },
+        "n4": {
+          "say": {
+            "speaker": "li",
+            "zh": "香菜要不要？",
+            "py": "xiāng cài yào bù yào",
+            "es": "¿Con cilantro?"
+          },
+          "intents": [
+            {
+              "id": "no-cilantro",
+              "hint_es": "Di que sin cilantro",
+              "need": [
+                {
+                  "concept": "no-want"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "不要香菜。",
+                  "py": "bù yào xiāng cài"
+                },
+                {
+                  "zh": "不要。",
+                  "py": "bù yào"
+                }
+              ],
+              "next": "n5"
+            },
+            {
+              "id": "yes-cilantro",
+              "hint_es": "O que sí",
+              "need": [
+                {
+                  "concept": "want"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "要。",
+                  "py": "yào"
+                }
+              ],
+              "next": "n5"
+            }
+          ],
+          "fallback": {
+            "zh": "香菜，要吗？",
+            "py": "xiāng cài yào ma",
+            "es": "Cilantro, ¿sí o no?",
+            "retry": true
+          }
+        },
+        "n5": {
+          "say": {
+            "speaker": "li",
+            "zh": "喝什么？",
+            "py": "hē shén me",
+            "es": "¿Qué vais a beber?"
+          },
+          "intents": [
+            {
+              "id": "beer",
+              "hint_es": "Pide una cerveza",
+              "need": [
+                {
+                  "concept": "beer"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "一瓶啤酒。",
+                  "py": "yī píng pí jiǔ"
+                },
+                {
+                  "zh": "啤酒。",
+                  "py": "pí jiǔ"
+                }
+              ],
+              "next": "n6"
+            },
+            {
+              "id": "water",
+              "hint_es": "O agua",
+              "need": [
+                {
+                  "concept": "water"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "热水。",
+                  "py": "rè shuǐ"
+                }
+              ],
+              "next": "n7"
+            }
+          ],
+          "fallback": {
+            "zh": "啤酒？水？茶？",
+            "py": "pí jiǔ shuǐ chá",
+            "es": "¿Cerveza? ¿Agua? ¿Té?",
+            "retry": true
+          }
+        },
+        "n6": {
+          "say": {
+            "speaker": "li",
+            "zh": "要冰的吗？",
+            "py": "yào bīng de ma",
+            "es": "¿Fría?"
+          },
+          "intents": [
+            {
+              "id": "cold",
+              "hint_es": "Di que fría",
+              "need": [
+                {
+                  "concept": "want-cold"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "要冰的。",
+                  "py": "yào bīng de"
+                }
+              ],
+              "next": "n7"
+            },
+            {
+              "id": "not-cold",
+              "hint_es": "O del tiempo",
+              "need": [
+                {
+                  "concept": "no-want"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "不要冰的。",
+                  "py": "bù yào bīng de"
+                }
+              ],
+              "next": "n7"
+            }
+          ],
+          "fallback": {
+            "zh": "冰的？不冰的？",
+            "py": "bīng de bù bīng de",
+            "es": "¿Fría o del tiempo?",
+            "retry": true
+          }
+        },
+        "n7": {
+          "say": {
+            "speaker": "li",
+            "zh": "好的！一共三十八块。扫码还是现金？",
+            "py": "hǎo de yī gòng sān shí bā kuài sǎo mǎ hái shi xiàn jīn",
+            "es": "¡Muy bien! Son 38 yuanes. ¿Con el móvil o en efectivo?"
+          },
+          "intents": [
+            {
+              "id": "pay-qr",
+              "hint_es": "Paga con WeChat",
+              "need": [
+                {
+                  "concept": "pay-qr"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "微信。",
+                  "py": "wēi xìn"
+                },
+                {
+                  "zh": "扫码。",
+                  "py": "sǎo mǎ"
+                }
+              ],
+              "next": "end"
+            },
+            {
+              "id": "cash",
+              "hint_es": "O en efectivo",
+              "need": [
+                {
+                  "concept": "cash"
+                }
+              ],
+              "examples": [
+                {
+                  "zh": "现金。",
+                  "py": "xiàn jīn"
+                }
+              ],
+              "next": "end"
+            }
+          ],
+          "fallback": {
+            "zh": "微信、支付宝还是现金？",
+            "py": "wēi xìn zhī fù bǎo hái shi xiàn jīn",
+            "es": "¿WeChat, Alipay o efectivo?",
+            "retry": true
+          }
+        },
+        "end": {
+          "end": true,
+          "outcome_es": "Habéis comido como dos vecinos de Kunming. Sello: **Primer 米线**."
+        }
+      }
+    }
+  ]
+}
