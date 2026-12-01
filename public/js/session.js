@@ -8,6 +8,8 @@ import { enqueue, flush } from './store/sync.js';
 import * as ex from './exercises.js';
 import * as games from './games.js';
 import { signsClash } from '../../shared/games.js';
+import { earPlan, recordEar, earPassed, earAccuracy, EAR_WINDOW } from '../../shared/ear.js';
+import * as ear from './ear.js';
 
 // Ejercicios que puede pintar la sesión (los de exercises.js y los juegos).
 const RUN = {
@@ -16,7 +18,13 @@ const RUN = {
   parejas: (root, _subject, ctx, opts) => games.parejas(root, ctx, opts),
   asientos: (root, _subject, ctx, opts) => games.asientos(root, ctx, opts),
   carteles: (root, targets, ctx, opts) => games.carteles(root, targets, ctx, opts),
+  toneIntro: (root, set) => ear.toneIntro(root, set),
+  toneId: ear.toneId,
+  tonePair: ear.tonePair,
 };
+
+// Cuántos ejercicios de oído caben en una sesión de «Afinar el oído», según los minutos.
+const EAR_COUNT = { 5: 10, 7: 14, 10: 18, 15: 24 };
 
 function localDay(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -43,7 +51,12 @@ export function expand(plan, app) {
       if (app.ctx?.isKnown && games.pairsPool(app.ctx).length >= 6 && roll < 0.4) rest.push(['parejas']);
       else if (seatRows >= 8 && roll < 0.6) rest.push(['asientos']);
       else if (stage1 && roll < 0.75) rest.push(['numbersStreet'], ['numbersStreet']);
-      else for (const p of pairs) rest.push(['minimalPair', p]);
+      else rest.push(...earPlan(sounds, app.ear, { warmup: true, count: pairs.length || 3 }));
+      continue;
+    }
+    if (step.type === 'ear') {
+      // Mientras no se supera «Afinar el oído», la sesión es entera de oído (y los repasos que toquen).
+      rest.push(...earPlan(sounds, app.ear, { count: EAR_COUNT[plan.minutes] || 14 }));
       continue;
     }
     const unit = index.units.get(step.unitId);
@@ -180,6 +193,12 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
       reviewedAt: new Date().toISOString(),
     };
     await enqueue(owner, 'review', review);
+    if (result.skill === 'T') {
+      const kind = result.exercise === 'minimal-pair' && subject?.kind === 'initial' ? 'initial' : result.exercise;
+      app.ear = recordEar(app.ear, { kind, correct: result.rating >= 3 });
+      await kvSet(owner, 'ear', app.ear);
+      stats.ear = true;
+    }
     if (!isLearningLog(review)) {
       stats.reviews += 1;
       if (result.rating >= 3) stats.correct += 1;
@@ -200,7 +219,10 @@ export async function runSession(root, app, { minutes, mode, kind } = {}) {
   bar.style.width = '100%';
   delete ctx.onScore;
   if (stats.firstRecalls) await kvSet(owner, 'recallRate', { rate: stats.firstRecallsOk / stats.firstRecalls, day: today });
+  const passedBefore = new Set(Object.keys(app.missions).filter((id) => app.missions[id]?.status === 'passed'));
   await autoPassMissions(app);
+  stats.justPassed = Object.keys(app.missions).filter((id) => app.missions[id]?.status === 'passed' && !passedBefore.has(id));
+  if (plan.earMissionId) stats.earMission = plan.earMissionId;
 
   session.endedAt = new Date().toISOString();
   session.stats = stats;
@@ -233,13 +255,31 @@ async function autoPassMissions(app) {
         return s && s.card.stability >= minDays;
       });
     } else {
-      ready = index.missions.some((o) => o.stage === m.stage && o.units.length && app.missions[o.id]?.status === 'passed');
+      // Misión de oído: se supera con el 70 % de aciertos en los últimos ejercicios (o si ya se superó otra de su etapa).
+      ready = earPassed(app.ear, m.gate) || index.missions.some((o) => o.stage === m.stage && o.units.length && app.missions[o.id]?.status === 'passed');
     }
     if (!ready) continue;
     app.missions[m.id] = { status: 'passed' };
     await enqueue(app.user, 'mission', { id: crypto.randomUUID(), missionId: m.id, status: 'passed', score: 1, attempt: false, at: new Date(now).toISOString(), stamps: [`stamp.${m.id}`] });
   }
   await kvSet(app.user, 'missions', app.missions);
+}
+
+// Progreso de «Afinar el oído»: cuánto falta para abrir la primera misión con palabras.
+function earLine(app, stats) {
+  const { index } = app.content;
+  const passedEar = (stats.justPassed || []).map((id) => index.missions.find((m) => m.id === id)).find((m) => m?.drills?.length);
+  if (passedEar) {
+    const next = index.missions.find((m) => m.stage === passedEar.stage && m.units.length);
+    return el('p', { class: 'ear-done' }, `¡Oído afinado! Ya se abre «${next?.title_es ?? 'la siguiente misión'}».`);
+  }
+  if (!stats.earMission) return null;
+  const m = index.missions.find((x) => x.id === stats.earMission);
+  const need = Math.ceil((m?.gate?.drill_accuracy ?? 0.7) * EAR_WINDOW);
+  const { answered, correct } = earAccuracy(app.ear);
+  return answered < EAR_WINDOW
+    ? el('p', { class: 'small' }, `Llevas ${correct} de ${answered}. Cuando aciertes ${need} de los últimos ${EAR_WINDOW}, empiezan las palabras.`)
+    : el('p', { class: 'small' }, `De los últimos ${EAR_WINDOW} has acertado ${correct}. Con ${need} empiezan las palabras: ¡casi!`);
 }
 
 // Resumen final en términos de viaje.
@@ -251,10 +291,11 @@ export function summaryView(app, stats, onAgain, onHome) {
     el('h2', {}, '¡Sesión completada!'),
     learned.length
       ? el('div', {}, el('p', {}, 'Hoy habéis conocido:'), el('ul', {}, learned.map((u) => el('li', {}, el('span', { class: 'zh small' }, u.zh), ` ${u.es}`))))
-      : el('p', {}, 'Hoy ha tocado repasar. Lo que repasas a tiempo ya no se olvida.'),
+      : stats.earMission ? el('p', {}, 'Hoy habéis afinado el oído.') : el('p', {}, 'Hoy ha tocado repasar. Lo que repasas a tiempo ya no se olvida.'),
+    earLine(app, stats),
     stats.firstRecalls ? el('p', { class: 'small' }, `De lo de ayer has recordado ${stats.firstRecallsOk} de ${stats.firstRecalls}.`) : null,
     learned.length ? el('p', { class: 'muted small' }, 'Mañana te preguntaré por lo de hoy, sin pistas.') : null,
-    stats.reviews ? el('p', { class: 'muted small' }, `${stats.correct} de ${stats.reviews} repasos a la primera.`) : null,
+    stats.reviews && !stats.earMission ? el('p', { class: 'muted small' }, `${stats.correct} de ${stats.reviews} repasos a la primera.`) : null,
     stats.bestStreak >= 3 ? el('p', { class: 'small' }, `Mejor racha: ${stats.bestStreak} seguidos.`) : null,
     el('div', { class: 'stack' },
       el('button', { class: 'btn primary big block', onclick: onAgain }, '¿Otra ronda?'),

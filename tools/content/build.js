@@ -121,6 +121,8 @@ export function buildContent({
     ...content.sounds,
     tone_pairs: (content.sounds.tone_pairs ?? []).map((tp) => speakItem(tp, false)),
     minimal_pairs: (content.sounds.minimal_pairs ?? []).map((mp) => ({ ...mp, a: speakItem(mp.a, false), b: speakItem(mp.b, false) })),
+    initial_pairs: (content.sounds.initial_pairs ?? []).map((mp) => ({ ...mp, a: speakItem(mp.a, false), b: speakItem(mp.b, false) })),
+    tone_sets: (content.sounds.tone_sets ?? []).map((ts) => ({ ...ts, items: ts.items.map((it) => speakItem(it, false)) })),
   };
 
   const lexicon = buildLexicon(content);

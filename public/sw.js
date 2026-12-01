@@ -3,13 +3,13 @@
 // - /api NUNCA se cachea: el estado offline vive en IndexedDB.
 // - Nunca se cachean respuestas redirigidas (login de Authelia).
 // - /?reauth=… y /login van siempre a red para que Authelia pueda mostrar su login.
-const VERSION = 'zouba-v16';
+const VERSION = 'zouba-v17';
 const SHELL = [
   './', 'index.html', 'styles.css', 'fonts/fonts.css', 'theme.js', 'manifest.webmanifest', 'icon.svg',
-  'js/app.js', 'js/api.js', 'js/ui.js', 'js/content.js', 'js/session.js', 'js/audio.js', 'js/exercises.js', 'js/games.js',
+  'js/app.js', 'js/api.js', 'js/ui.js', 'js/content.js', 'js/session.js', 'js/audio.js', 'js/exercises.js', 'js/games.js', 'js/ear.js',
   'js/store/idb.js', 'js/store/sync.js',
   'img/aloy-saluda.webp', 'img/aloy-salta.webp', 'img/aloy-piensa.webp', 'img/aloy-animo.webp', 'img/aloy-farolillo.webp', 'img/aloy-cara.webp', 'img/escena-aeropuerto.webp', 'img/escena-estacion.webp', 'img/escena-hotel.webp', 'img/escena-avion.webp', 'img/escena-mixian.webp',
-  'shared/planner.js', 'shared/srs.js', 'shared/sequence.js', 'shared/games.js', 'shared/pinyin.js', 'shared/match.js', 'shared/numbers.js', 'shared/vendor/ts-fsrs.js',
+  'shared/planner.js', 'shared/srs.js', 'shared/sequence.js', 'shared/games.js', 'shared/ear.js', 'shared/pinyin.js', 'shared/match.js', 'shared/numbers.js', 'shared/vendor/ts-fsrs.js',
 ];
 const MEDIA_CACHE = 'zouba-media';
 

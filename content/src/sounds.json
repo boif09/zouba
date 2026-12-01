@@ -6,6 +6,13 @@
     { "tone": 4, "py": "mà", "shape_es": "cae de golpe, como una orden: “¡ya!”", "contour": [[0, 5], [1, 1]] },
     { "tone": 0, "py": "ma", "shape_es": "neutro: corto y flojo, sin tono propio", "contour": null }
   ],
+  "tone_sets": [
+    { "id": "ts.ma", "base": "ma", "items": [{"tone": 1, "zh": "妈", "py": "mā", "es": "mamá"}, {"tone": 2, "zh": "麻", "py": "má", "es": "cáñamo; hormigueo (el 麻 del picante de Sichuan)"}, {"tone": 3, "zh": "马", "py": "mǎ", "es": "caballo"}, {"tone": 4, "zh": "骂", "py": "mà", "es": "regañar"}] },
+    { "id": "ts.ba", "base": "ba", "items": [{"tone": 1, "zh": "八", "py": "bā", "es": "ocho"}, {"tone": 2, "zh": "拔", "py": "bá", "es": "arrancar"}, {"tone": 3, "zh": "把", "py": "bǎ", "es": "coger, agarrar"}, {"tone": 4, "zh": "爸", "py": "bà", "es": "papá"}] },
+    { "id": "ts.yi", "base": "yi", "items": [{"tone": 1, "zh": "衣", "py": "yī", "es": "ropa"}, {"tone": 2, "zh": "姨", "py": "yí", "es": "tía (阿姨)"}, {"tone": 3, "zh": "椅", "py": "yǐ", "es": "silla"}, {"tone": 4, "zh": "意", "py": "yì", "es": "idea, intención"}] },
+    { "id": "ts.tang", "base": "tang", "items": [{"tone": 1, "zh": "汤", "py": "tāng", "es": "sopa"}, {"tone": 2, "zh": "糖", "py": "táng", "es": "azúcar"}, {"tone": 3, "zh": "躺", "py": "tǎng", "es": "tumbarse"}, {"tone": 4, "zh": "烫", "py": "tàng", "es": "quemar (¡小心烫!)"}] },
+    { "id": "ts.shi", "base": "shi", "items": [{"tone": 1, "zh": "诗", "py": "shī", "es": "poema"}, {"tone": 2, "zh": "十", "py": "shí", "es": "diez"}, {"tone": 3, "zh": "使", "py": "shǐ", "es": "usar, hacer que"}, {"tone": 4, "zh": "是", "py": "shì", "es": "ser"}] }
+  ],
   "tone_pairs": [
     { "pair": "1-1", "zh": "飞机", "py": "fēi jī", "es": "avión" },
     { "pair": "1-2", "zh": "中国", "py": "zhōng guó", "es": "China" },
@@ -40,6 +47,22 @@
     { "id": "mp.ji", "a": { "zh": "鸡", "py": "jī", "es": "pollo" }, "b": { "zh": "七", "py": "qī", "es": "siete" }, "kind": "aspiration" },
     { "id": "mp.gu", "a": { "zh": "古", "py": "gǔ", "es": "antiguo" }, "b": { "zh": "苦", "py": "kǔ", "es": "amargo" }, "kind": "aspiration" },
     { "id": "mp.ping", "a": { "zh": "瓶", "py": "píng", "es": "botella" }, "b": { "zh": "冰", "py": "bīng", "es": "hielo" }, "kind": "aspiration+tone", "joke_es": "瓶 píng es “botella”; 冰 bīng es “hielo”. Suelta mucho aire en la p: una botella no es hielo. (Fue tu primer error real en la prueba de voz.)" }
+  ],
+  "initial_pairs": [
+    {"id": "ip.ba-pa", "a": {"zh": "八", "py": "bā", "es": "ocho"}, "b": {"zh": "趴", "py": "pā", "es": "tumbarse boca abajo"}, "kind": "initial", "group": "aspiradas", "joke_es": "b/p, d/t, g/k: la segunda lleva un soplo de aire fuerte (pon la mano delante de la boca y nótalo)."},
+    {"id": "ip.da-ta", "a": {"zh": "大", "py": "dà", "es": "grande"}, "b": {"zh": "踏", "py": "tà", "es": "pisar"}, "kind": "initial", "group": "aspiradas", "joke_es": "b/p, d/t, g/k: la segunda lleva un soplo de aire fuerte (pon la mano delante de la boca y nótalo)."},
+    {"id": "ip.ge-ke", "a": {"zh": "哥", "py": "gē", "es": "hermano mayor"}, "b": {"zh": "科", "py": "kē", "es": "sección, asignatura"}, "kind": "initial", "group": "aspiradas", "joke_es": "b/p, d/t, g/k: la segunda lleva un soplo de aire fuerte (pon la mano delante de la boca y nótalo)."},
+    {"id": "ip.ji-qi", "a": {"zh": "鸡", "py": "jī", "es": "pollo"}, "b": {"zh": "七", "py": "qī", "es": "siete"}, "kind": "initial", "group": "palatales", "joke_es": "j, q, x: lengua detrás de los dientes de abajo, como sonriendo; q es la j con soplo; x es una «s» suave."},
+    {"id": "ip.qi-xi", "a": {"zh": "七", "py": "qī", "es": "siete"}, "b": {"zh": "西", "py": "xī", "es": "oeste"}, "kind": "initial", "group": "palatales", "joke_es": "j, q, x: lengua detrás de los dientes de abajo, como sonriendo; q es la j con soplo; x es una «s» suave."},
+    {"id": "ip.zhi-zi", "a": {"zh": "知", "py": "zhī", "es": "saber"}, "b": {"zh": "资", "py": "zī", "es": "fondos"}, "kind": "initial", "group": "retroflejas", "joke_es": "zh, ch, sh, r: la punta de la lengua se dobla hacia atrás, hacia el paladar."},
+    {"id": "ip.chi-ci", "a": {"zh": "迟", "py": "chí", "es": "tarde, con retraso"}, "b": {"zh": "词", "py": "cí", "es": "palabra"}, "kind": "initial", "group": "retroflejas", "joke_es": "zh, ch, sh, r: la punta de la lengua se dobla hacia atrás, hacia el paladar."},
+    {"id": "ip.shi-si", "a": {"zh": "诗", "py": "shī", "es": "poema"}, "b": {"zh": "丝", "py": "sī", "es": "seda"}, "kind": "initial", "group": "retroflejas", "joke_es": "zh, ch, sh, r: la punta de la lengua se dobla hacia atrás, hacia el paladar."},
+    {"id": "ip.rou-lou", "a": {"zh": "肉", "py": "ròu", "es": "carne"}, "b": {"zh": "漏", "py": "lòu", "es": "gotear"}, "kind": "initial", "group": "retroflejas", "joke_es": "zh, ch, sh, r: la punta de la lengua se dobla hacia atrás, hacia el paladar."},
+    {"id": "ip.zai-cai", "a": {"zh": "在", "py": "zài", "es": "estar en"}, "b": {"zh": "菜", "py": "cài", "es": "plato, verdura"}, "kind": "initial", "group": "dentales", "joke_es": "z, c, s: z ≈ «ds» sin soplo; c ≈ «ts» con soplo."},
+    {"id": "ip.lü-lu", "a": {"zh": "绿", "py": "lǜ", "es": "verde"}, "b": {"zh": "路", "py": "lù", "es": "camino, calle"}, "kind": "initial", "group": "ü", "joke_es": "ü: di «i» con los labios redondos, como para silbar."},
+    {"id": "ip.nü-nu", "a": {"zh": "女", "py": "nǚ", "es": "mujer"}, "b": {"zh": "努", "py": "nǔ", "es": "esforzarse"}, "kind": "initial", "group": "ü", "joke_es": "ü: di «i» con los labios redondos, como para silbar."},
+    {"id": "ip.fan-fang", "a": {"zh": "饭", "py": "fàn", "es": "comida, arroz"}, "b": {"zh": "放", "py": "fàng", "es": "poner, echar"}, "kind": "initial", "group": "nasales", "joke_es": "-n o -ng: la -ng se queda al fondo, como la n de «tengo»."},
+    {"id": "ip.xin-xing", "a": {"zh": "信", "py": "xìn", "es": "carta, creer"}, "b": {"zh": "姓", "py": "xìng", "es": "apellidarse"}, "kind": "initial", "group": "nasales", "joke_es": "-n o -ng: la -ng se queda al fondo, como la n de «tengo»."}
   ],
   "initials": [
     { "group": "aspiradas", "es": "b/p, d/t, g/k: en chino la segunda lleva un soplo de aire fuerte; ninguna vibra como la b/d/g española", "pairs": [["bā", "pā"], ["dà", "tà"], ["gē", "kē"]] },

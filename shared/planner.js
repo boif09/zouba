@@ -45,10 +45,14 @@ function importance(unit) {
   return Math.max(1, ...(unit?.tags || []).map((t) => PRIORITY_TAGS[t] || 1));
 }
 
-// Misión actual: la primera (en orden) no superada. Las de solo ejercicios de sonido (sin unidades)
-// se consideran “en curso” hasta superarlas, pero no bloquean la presentación de unidades.
+// Misión actual de unidades: la primera (en orden) no superada que tiene unidades.
 export function currentMission(index, missionProgress = {}) {
   return index.missions.find((m) => missionProgress[m.id]?.status !== 'passed' && m.units.length) || null;
+}
+
+export function earMission(index, missionProgress = {}) {
+  const current = currentMission(index, missionProgress);
+  return index.missions.find((m) => m.drills?.length && missionProgress[m.id]?.status !== 'passed' && (!current || m.stage <= current.stage)) || null;
 }
 
 export const unitState = (states, unitId) => states.get(stateKey(unitId, 'L')) || states.get(stateKey(unitId, 'S')) || states.get(stateKey(unitId, 'R'));
@@ -170,13 +174,14 @@ export function planSession({ index, states, missionProgress = {}, minutes = 7, 
   }
   if (!welcomeBack && (dueFamilies > CATCH_UP_THRESHOLD || firsts.length > template.fresh * 2)) freshCount = Math.min(freshCount, 1);
   freshCount = Math.max(0, Math.min(freshCount, DAILY_NEW_MAX - introducedToday));
-  const fresh = nextNewUnits(index, states, missionProgress, freshCount).filter((id) => !blocked.has(id) && !usedUnits.has(id));
-
   const mission = currentMission(index, missionProgress);
+  const pendingEar = earMission(index, missionProgress);
+  const fresh = (pendingEar ? [] : nextNewUnits(index, states, missionProgress, freshCount)).filter((id) => !blocked.has(id) && !usedUnits.has(id));
   const steps = [];
   const firstSteps = picked.filter((p) => p.first);
   steps.push(...firstSteps);
-  if (!welcomeBack) steps.push({ type: 'warmup' });
+  if (pendingEar) steps.push({ type: 'ear', missionId: pendingEar.id });
+  else if (!welcomeBack) steps.push({ type: 'warmup' });
   // Repaso intercalado: escuchar y decir mezclados (ya vienen ordenados por urgencia).
   steps.push(...picked.filter((p) => !p.first));
   for (const unitId of fresh) steps.push({ type: 'new', unitId });
@@ -189,6 +194,7 @@ export function planSession({ index, states, missionProgress = {}, minutes = 7, 
     mode,
     minutes,
     missionId: mission?.id ?? null,
+    earMissionId: pendingEar?.id ?? null,
     dueFamilies,
     firstRecalls: firstSteps.length,
     catchUp: !welcomeBack && dueFamilies > CATCH_UP_THRESHOLD,

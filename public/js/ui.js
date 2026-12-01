@@ -100,7 +100,7 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── Mascota y celebraciones (diseño «mercado de Yunnan») ─────────────────────
 // SVG estáticos y de confianza: se parsean como imagen, no como HTML.
-const svgFrom = (markup) => document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true);
+export const svgFrom = (markup) => document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true);
 
 // Aloy, la gata de Xavi y Judit, es la mascota (tools/img/mascota.py recorta las poses de Nano Banana).
 // mood: wave (saluda) · joy (salta de alegría) · think (piensa) · cheer (pulgar arriba, ánimo) · lantern

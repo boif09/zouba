@@ -186,10 +186,11 @@ export function buildLexicon(content, issues = { errors: [], warnings: [] }) {
   };
   for (const st of content.stages) for (const u of st.units ?? []) add(u.zh, u.py, u.id);
   for (const tp of content.sounds.tone_pairs ?? []) add(tp.zh, tp.py, `tone_pair ${tp.pair}`);
-  for (const mp of content.sounds.minimal_pairs ?? []) {
+  for (const mp of [...(content.sounds.minimal_pairs ?? []), ...(content.sounds.initial_pairs ?? [])]) {
     add(mp.a.zh, mp.a.py, mp.id);
     add(mp.b.zh, mp.b.py, mp.id);
   }
+  for (const ts of content.sounds.tone_sets ?? []) for (const it of ts.items) add(it.zh, it.py, ts.id);
   for (const [zh, py] of Object.entries(content.lexiconExtra)) add(zh, py, "lexicon-extra");
   // Términos de conceptos: longest-match sobre lo acumulado; si se resuelve, el propio término entra.
   for (const [cid, c] of Object.entries(content.concepts)) {
@@ -366,9 +367,13 @@ export function validate(content) {
   }
 
   for (const tp of content.sounds.tone_pairs ?? []) checkPy(`tone_pair ${tp.pair}`, tp.zh, tp.py);
-  for (const mp of content.sounds.minimal_pairs ?? []) {
+  for (const mp of [...(content.sounds.minimal_pairs ?? []), ...(content.sounds.initial_pairs ?? [])]) {
     checkPy(`${mp.id}.a`, mp.a.zh, mp.a.py);
     checkPy(`${mp.id}.b`, mp.b.zh, mp.b.py);
+  }
+  for (const ts of content.sounds.tone_sets ?? []) {
+    for (const it of ts.items) checkPy(`${ts.id}.${it.tone}`, it.zh, it.py);
+    if (ts.items.map((it) => it.tone).join() !== "1,2,3,4") err(`${ts.id}: debe tener los tonos 1, 2, 3 y 4 en orden`);
   }
   for (const [zh, py] of Object.entries(content.lexiconExtra)) {
     if (hanziOf(zh).length !== syllablesOf(py).length || stripPunct(zh) !== zh) err(`lexicon-extra «${zh}»: «${py}» no alinea una sílaba por hanzi`);

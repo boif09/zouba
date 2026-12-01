@@ -8,7 +8,8 @@ import { configureSync, flush, pull, onSyncChange, syncStatus } from './store/sy
 import { runSession, summaryView } from './session.js';
 import * as games from './games.js';
 import { signsClash } from '../../shared/games.js';
-import { weekDays, usefulCount, currentMission, isIntroduced, stateKey } from '../../shared/planner.js';
+import { weekDays, usefulCount, currentMission, isIntroduced, stateKey, earMission } from '../../shared/planner.js';
+import { earAccuracy, EAR_WINDOW } from '../../shared/ear.js';
 import { createMatcher } from '../../shared/match.js';
 import { numbersToMarks } from '../../shared/pinyin.js';
 
@@ -71,6 +72,7 @@ async function boot() {
     };
     app.states = await loadStates(app.user);
     app.missions = await kvGet(app.user, 'missions', {});
+    app.ear = await kvGet(app.user, 'ear', null);
     configureSync({ owner: app.user, onState: refreshFromStore });
     onSyncChange((s) => { if (s.blockedByLogin) loginBanner(); });
     if (id.online) {
@@ -88,6 +90,7 @@ async function boot() {
 async function refreshFromStore() {
   app.states = await loadStates(app.user);
   app.missions = await kvGet(app.user, 'missions', {});
+  app.ear = await kvGet(app.user, 'ear', null);
   if (!app.busy && (location.hash || '#/') === '#/') route();
 }
 
@@ -110,7 +113,9 @@ async function home() {
   const week = weekDays(recent);
   const done = week.filter((d) => d.done).length;
   const { index } = app.content;
-  const mission = currentMission(index, app.missions);
+  // Mientras «Afinar el oído» no esté superada, es la misión que se enseña (y su progreso, los aciertos).
+  const earM = earMission(index, app.missions);
+  const mission = earM || currentMission(index, app.missions);
   let mode = app.settings.defaultMode;
   const modeButtons = [['voz', 'Puedo hablar'], ['silencio', 'No puedo hablar'], ['sin-audio', 'Sin audio']].map(([value, label]) =>
     el('button', { 'aria-pressed': String(value === mode), onclick: (e) => {
@@ -124,7 +129,9 @@ async function home() {
   const line = yesterdayCount ? `Ayer conocisteis ${yesterdayCount} ${yesterdayCount === 1 ? 'cosa nueva' : 'cosas nuevas'}: ¿os acordáis?`
     : app.states.size ? '¿Seguimos? Hoy toca repasar y algo nuevo.' : '¡Bienvenidos! Empezamos por los sonidos del chino.';
   const learned = mission ? mission.units.filter((id) => isIntroduced(app.states, id)).length : 0;
-  const pct = mission?.units.length ? Math.round((learned / mission.units.length) * 100) : 0;
+  const earNeed = Math.ceil((earM?.gate?.drill_accuracy ?? 0.7) * EAR_WINDOW);
+  const pct = earM ? Math.min(100, Math.round((earAccuracy(app.ear).correct / earNeed) * 100))
+    : mission?.units.length ? Math.round((learned / mission.units.length) * 100) : 0;
 
   mount(view,
     el('div', { class: 'hello' }, cat(yesterdayCount ? 'think' : 'wave'),
@@ -489,6 +496,7 @@ function resetCard() {
       await clearOwner(app.user);
       app.states = new Map();
       app.missions = {};
+      app.ear = null;
       location.hash = '#/';
       showBanner('Progreso borrado. Empezáis de cero.');
     } catch (error) {

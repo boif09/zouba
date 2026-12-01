@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { indexContent, planSession, stateKey, weekDays, usefulCount, currentMission, isIntroduced } from '../shared/planner.js';
+import { indexContent, planSession, stateKey, weekDays, usefulCount, currentMission, earMission, isIntroduced } from '../shared/planner.js';
 import { replay, RATING } from '../shared/srs.js';
 
 const stages = [0, 1].map((n) => JSON.parse(fs.readFileSync(new URL(`../content/src/etapa-${n}.json`, import.meta.url), 'utf8')));
-const index = indexContent(stages);
+const earIndex = indexContent(stages);
+const index = indexContent(stages.map((stage) => ({ ...stage, missions: stage.missions.filter((mission) => !mission.drills?.length) })));
 const NOW = new Date('2026-12-20T09:00:00.000Z');
 
 // Estado de una unidad repasada por última vez hace `daysAgo` días con la nota dada.
@@ -15,8 +16,17 @@ function stateFor(daysAgo, rating = RATING.GOOD, skill = 'L', extra = {}) {
   return { card: r.card, due: r.due, pending_voice: r.pendingVoice };
 }
 
-test('primera sesión: calentamiento y unidades nuevas de la primera misión con unidades', () => {
-  const plan = planSession({ index, states: new Map(), now: NOW });
+test('primera sesión: el oído bloquea unidades nuevas', () => {
+  const plan = planSession({ index: earIndex, states: new Map(), now: NOW });
+  assert.equal(plan.missionId, 'm0.cortesia');
+  assert.equal(plan.earMissionId, 'm0.sonidos');
+  assert.deepEqual(plan.steps.filter((step) => step.type === 'new'), []);
+  assert.deepEqual(plan.steps.filter((step) => step.type === 'ear').map((step) => step.missionId), ['m0.sonidos']);
+  assert.equal(earMission(earIndex, { 'm0.sonidos': { status: 'passed' } }), null);
+});
+
+test('con sonidos superados: calentamiento y unidades nuevas de cortesía', () => {
+  const plan = planSession({ index: earIndex, states: new Map(), missionProgress: { 'm0.sonidos': { status: 'passed' } }, now: NOW });
   assert.equal(plan.kind, 'daily');
   assert.equal(plan.missionId, 'm0.cortesia');
   assert.equal(plan.steps[0].type, 'warmup');
